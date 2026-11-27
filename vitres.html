@@ -3,7 +3,7 @@
 <!-- page d'atterrissage des pubs Meta : hors de Google pour ne pas concurrencer pages/nettoyage-vitres-pau.html -->
 <meta name="robots" content="noindex">
 <title>Nettoyage de vitres à Pau, devis en 30 secondes | HydroPropreté</title>
-<meta name="description" content="Nettoyage de vitres à Pau, intérieur et extérieur, sans traces. Dès 60 €, soit 30 € avec l'avance immédiate. Calculez votre prix et réservez en ligne.">
+<meta name="description" content="Nettoyage de vitres à Pau, intérieur et extérieur, sans traces. Dès 50 €, soit 25 € avec l'avance immédiate. Calculez votre prix et réservez en ligne.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
 <style>
@@ -126,7 +126,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
     <div class="logo"><span class="lm" aria-hidden="true"><svg width="20" height="24" viewBox="0 0 22 26"><path d="M11 1.2C11 1.2 2.5 10.4 2.5 16.3a8.5 8.5 0 0 0 17 0C19.5 10.4 11 1.2 11 1.2z" fill="#fff"/></svg></span><span>HydroPropreté</span><span class="rating" id="rating" hidden></span></div>
     <h1>Vos vitres, enfin impeccables</h1>
     <p class="sub">Nettoyage de vitres à Pau et alentours, intérieur et extérieur, sans traces. Calculez votre prix en 30 secondes et réservez votre créneau.</p>
-    <div class="price"><span class="big"><small>Dès</small>60 €</span><span class="pill">soit 30 € avec l'avance immédiate*</span></div>
+    <div class="price"><span class="big"><small>Dès</small>50 €</span><span class="pill">soit 25 € avec l'avance immédiate*</span></div>
     <div class="tags"><span class="tag">Déplacement inclus à Pau</span><span class="tag">Sans traces</span><span class="tag">Réservation en ligne</span></div>
     <a class="cta" href="#step1" id="go">Calculer mon prix</a>
     <p class="foot">* Avance immédiate du crédit d'impôt de 50 % : vous ne payez que la moitié. Pour les particuliers, à leur domicile.</p>
@@ -202,7 +202,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
   <section class="step" aria-labelledby="hfaq">
     <h2 id="hfaq">Questions fréquentes</h2>
     <div>
-      <details><summary>Que comprend le prix ?</summary><p>Le nettoyage des vitres, à l'intérieur et à l'extérieur, au tarif du pan. Le déplacement est inclus à Pau et dans l'agglomération. Minimum d'intervention : 60 €.</p></details>
+      <details><summary>Que comprend le prix ?</summary><p>Un forfait de 45 € couvre le déplacement et la mise en place, à Pau et dans l'agglomération. S'y ajoute le nettoyage de vos vitres, à l'intérieur et à l'extérieur, au tarif du pan.</p></details>
       <details><summary>Comment compter mes vitres ?</summary><p>Une fenêtre à 2 battants compte pour 2 pans. Fenêtre de moins de 1 m² : 2,50 € le pan. Porte-fenêtre (1 à 2 m²) : 4 €. Baie vitrée (2 à 4 m²) : 6 €. Fenêtre de toit accessible : 5 €.</p></details>
       <details><summary>Le prix affiché est-il définitif ?</summary><p>C'est une estimation d'après ce que vous indiquez. Si une vitre est difficile d'accès ou en très mauvais état, je vous préviens avant de commencer.</p></details>
       <details><summary>Comment fonctionne l'avance immédiate ?</summary><p>Vous ne payez que 50 % de la facture : l'Urssaf avance le reste, sans attendre l'année suivante. Vous recevez un email d'Abby pour votre inscription, puis vous validez sur votre espace Urssaf. Réservé aux particuliers, pour leur domicile.</p></details>
@@ -235,11 +235,12 @@ const WIN = [
   {id:"velux", name:"Fenêtre de toit", sub:"Accessible, 5 € l'unité", price:5, label:["fenêtre de toit","fenêtres de toit"]}
 ];
 const ACCESS = ["Rez-de-chaussée ou accès facile", "Étage ou balcon", "Certaines vitres en hauteur"];
-const WIN_MIN = 60;
+/* forfait déplacement + mise en place, puis prix au pan : le total bouge à chaque vitre */
+const FORFAIT = 45;
 const win = {classic:0, porte:0, baie:0, velux:0};
 let access = ACCESS[0];
 const raw = () => WIN.reduce((a,w) => a + w.price*win[w.id], 0);
-const price = () => { const t = raw(); return t > 0 ? Math.max(WIN_MIN, t) : 0; };
+const price = () => { const t = raw(); return t > 0 ? FORFAIT + t : 0; };
 const winText = () => WIN.filter(w => win[w.id]).map(w => win[w.id] + " " + w.label[win[w.id]>1?1:0]).join(", ");
 const eur = (n) => (Math.round(n*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2}) + " €";
 const track = (ev) => { try { if (window.fbq) window.fbq("track", ev); } catch(e){} };
@@ -280,8 +281,9 @@ function renderEstimate(){
   if (!t){ box.hidden = true; return; }
   box.hidden = false;
   const add = (html) => { const d = document.createElement("div"); d.innerHTML = html; box.append(d); };
-  add(raw() < WIN_MIN ? "Tarif au pan : <b>" + eur(raw()) + "</b>, minimum d'intervention appliqué : <b>" + eur(WIN_MIN) + "</b>" : "Tarif au pan : <b>" + eur(t) + "</b>");
-  add("Déplacement inclus à Pau et alentours.");
+  add("Forfait déplacement et mise en place : <b>" + eur(FORFAIT) + "</b>");
+  add("Vitres au pan : <b>" + eur(raw()) + "</b>");
+  add("Total : <b>" + eur(t) + "</b>, déplacement inclus à Pau et alentours.");
   add("Avec l'avance immédiate (domicile personnel) : <b>" + eur(t/2) + "</b>");
 }
 function summaryRows(){

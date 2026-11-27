@@ -11,7 +11,7 @@ const SERVICES = [
   {id:"matelas1", name:"Matelas 1 place", price:60, kind:"count"},
   {id:"matelas2", name:"Matelas 2 places", price:90, kind:"count"},
   {id:"tapis", name:"Tapis", label:"50 à 120 € selon la taille", kind:"count"},
-  {id:"vitres", name:"Vitres", label:"Dès 60 €, tarif au pan", kind:"windows"},
+  {id:"vitres", name:"Vitres", label:"Forfait 45 € + tarif au pan", kind:"windows"},
   {id:"menage", name:"Ménage et entretien", label:"35 € de l'heure", kind:"toggle"},
   {id:"logement", name:"Départ locataire, remise en état", label:"Sur devis", kind:"toggle"},
   {id:"autre", name:"Autre demande", label:"Sur devis", kind:"toggle"},
@@ -35,9 +35,10 @@ const WIN = [
   {id:"velux", name:"Fenêtre de toit", sub:"Accessible, 5 € l'unité", price:5, label:["fenêtre de toit","fenêtres de toit"]}
 ];
 const win = {classic:0, porte:0, baie:0, velux:0};
-const WIN_MIN = 60;
+/* forfait déplacement + mise en place, puis prix au pan : le total bouge à chaque vitre */
+const WIN_FORFAIT = 45;
 const winRaw = (o) => WIN.reduce((a,w) => a + w.price*o[w.id], 0);
-const winPrice = (o) => { const t = winRaw(o); return t > 0 ? Math.max(WIN_MIN, t) : 0; };
+const winPrice = (o) => { const t = winRaw(o); return t > 0 ? WIN_FORFAIT + t : 0; };
 const winTotal = () => winPrice(win);
 const winText = () => WIN.filter(w => win[w.id]).map(w => win[w.id] + " " + w.label[win[w.id]>1?1:0]).join(", ");
 const eur = (n) => (Math.round(n*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2}) + " €";
@@ -109,7 +110,7 @@ function renderEstimate(){
   const add = (html) => { const d = document.createElement("div"); d.innerHTML = html; box.append(d); };
   if (e.count){
     if (e.disc) add("Remise de 50 % sur le 2e article : <b>− "+eur(e.disc)+"</b>");
-    if (e.w) add("Vitres : <b>"+eur(e.w)+"</b>" + (winRaw(win) < WIN_MIN ? " (minimum d'intervention)" : " (tarif au pan)"));
+    if (e.w) add("Vitres : <b>"+eur(e.w)+"</b> (forfait "+eur(WIN_FORFAIT)+" + "+eur(winRaw(win))+" au pan)");
     add("Estimation : <b>"+eur(e.net)+"</b>"+(e.quote ? " + prestations sur devis" : "")+" · déplacement inclus à Pau");
     add("Après crédit d'impôt de 50 % (domicile personnel) : <b>"+eur(e.net/2)+"</b>"+(e.quote ? " + prestations sur devis" : ""));
   } else {
@@ -248,7 +249,7 @@ function renderWin(){
   });
   const raw = winRaw(tmp);
   $("win-total").textContent = eur(winPrice(tmp));
-  $("win-note").textContent = raw > 0 && raw < WIN_MIN ? "Détail : " + eur(raw) + ". Un minimum d'intervention de " + eur(WIN_MIN) + " s'applique, déplacement inclus." : "Déplacement inclus à Pau.";
+  $("win-note").textContent = "Forfait de " + eur(WIN_FORFAIT) + " (déplacement et mise en place à Pau)" + (raw > 0 ? " + " + eur(raw) + " de vitres au pan." : " + tarif au pan.");
   $("win-ok").disabled = !WIN.some(w => tmp[w.id] > 0);
 }
 function openWin(){
