@@ -69,18 +69,24 @@ function injectStyle(){
 .dv-btn2{font:inherit;font-weight:700;cursor:pointer;border:1.5px solid #2B4D7F;background:#fff;color:#2B4D7F;border-radius:999px;padding:12px 18px}
 .dv-ok{background:#E8F5EC;border:1.5px solid #15803D;color:#14532D;border-radius:12px;padding:12px;font-weight:600;font-size:.88rem}
 .dv-hint{color:#64748B;font-size:.76rem}
-.dv-load{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0 4px;text-align:center}
-.dv-load svg{width:170px;height:70px;color:#2B4D7F;border-bottom:1.5px solid #CBD5E1}
-.dv-load path{stroke-dasharray:1;stroke-dashoffset:1;animation:dvdraw 1.5s ease-in-out forwards}
-.dv-signame{font-family:"Segoe Script","Brush Script MT","Snell Roundhand",cursive;font-style:italic;font-size:1.15rem;color:#2B4D7F;margin-top:-4px}
-.dv-bar{width:100%;max-width:320px;height:8px;border-radius:999px;background:#E2E8F0;overflow:hidden}
+/* plein écran, centré, sans défilement pendant la signature */
+.dv-load{position:fixed;inset:0;z-index:100000;background:#F5F7FA;color:#0F172A;overflow:hidden;padding:max(24px,env(safe-area-inset-top,0px)) 24px max(24px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;font-family:inherit}
+.dv-load h2{margin:0;font-size:clamp(1.5rem,6.5vw,2rem);font-weight:700;letter-spacing:-.02em;color:#0F172A}
+.dv-logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;color:#0F172A;margin-bottom:6px}
+.dv-logo span{width:38px;height:38px;border-radius:10px;background:#2B4D7F;display:grid;place-items:center;flex:none}
+.dv-logo svg{width:20px;height:24px;display:block}
+.dv-load .dv-num{margin:-8px 0 6px;font-size:.85rem;color:#64748B}
+.dv-load .dv-sig{width:min(260px,70vw);height:auto;color:#2B4D7F;border-bottom:1.5px solid #CBD5E1}
+.dv-load .dv-sig path{stroke-dasharray:1;stroke-dashoffset:1;animation:dvdraw 1.5s ease-in-out forwards}
+.dv-signame{font-family:"Segoe Script","Brush Script MT","Snell Roundhand",cursive;font-style:italic;font-size:1.5rem;color:#2B4D7F;margin-top:-4px}
+.dv-bar{width:100%;max-width:340px;height:12px;border-radius:999px;background:#E2E8F0;overflow:hidden}
 .dv-bar span{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#3D6194 0%,#6E9BDB 50%,#3D6194 100%);background-size:200% 100%;animation:dvshine 1.4s linear infinite}
-.dv-msg{font-size:.85rem;color:#475569;min-height:1.4em}
+.dv-msg{font-size:1rem;color:#475569;min-height:1.5em}
 .dv-ok{animation:dvpop .45s ease-out}
 @keyframes dvdraw{to{stroke-dashoffset:0}}
 @keyframes dvshine{from{background-position:200% 0}to{background-position:0 0}}
 @keyframes dvpop{0%{transform:scale(.92);opacity:0}60%{transform:scale(1.03);opacity:1}100%{transform:scale(1);opacity:1}}
-@media (prefers-reduced-motion:reduce){ .dv-load path,.dv-bar span,.dv-ok{animation:none} .dv-load path{stroke-dashoffset:0} }
+@media (prefers-reduced-motion:reduce){ .dv-sig path,.dv-bar span,.dv-ok{animation:none} .dv-sig path{stroke-dashoffset:0} }
 @media (max-width:420px){ .dv-parties{grid-template-columns:1fr} .dv-meta{text-align:left} }`;
   document.head.append(s);
 }
@@ -255,12 +261,12 @@ function mount(box, q, opts){
     if (name.value.trim().length < 3){ err.textContent = "Tapez votre prénom et votre nom pour signer."; name.setAttribute("aria-invalid", "true"); name.focus(); return; }
     busy = true; btn.disabled = true;
     const sig = { typed: name.value.trim(), at: new Date() };
-    const form = Array.from(sign.children); form.forEach(c => c.hidden = true);
-    const loader = signingLoader(sign, sig.typed);
+    const loader = signingLoader(meta.number, sig.typed);
     const [ok] = await Promise.all([sendSigned(q, meta, sig, opts.source), loader.done]);
     busy = false; loader.remove();
-    if (!ok){ form.forEach(c => c.hidden = false); btn.disabled = false; err.textContent = "La signature n'a pas pu être transmise. Vérifiez votre connexion et réessayez."; return; }
+    if (!ok){ btn.disabled = false; err.textContent = "La signature n'a pas pu être transmise. Vérifiez votre connexion et réessayez."; return; }
     sign.textContent = "";
+    sign.scrollIntoView({ block: "center" });
     sign.append(el("p", "dv-ok", "✓ Devis signé par " + sig.typed + " le " + day(sig.at) + " à " + hour(sig.at) + "."));
     const dl = el("button", "dv-btn2", "Télécharger mon devis signé (PDF)"); dl.type = "button";
     const dlErr = el("p", "dv-err");
@@ -275,12 +281,16 @@ function mount(box, q, opts){
 }
 
 /* petite animation pendant l'envoi de la signature : la signature se dessine, la barre avance */
-function signingLoader(sign, typed){
+function signingLoader(number, typed){
   const box = el("div", "dv-load"); box.setAttribute("role", "status");
-  box.innerHTML = '<svg viewBox="0 0 100 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M4 34C12 12 22 6 19 28S30 44 38 22 50 6 54 26s10 16 18-4 14-10 16 6 6 10 10 2"/></svg>';
+  box.innerHTML = '<svg class="dv-sig" viewBox="0 0 100 44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M4 34C12 12 22 6 19 28S30 44 38 22 50 6 54 26s10 16 18-4 14-10 16 6 6 10 10 2"/></svg>';
   const nm = el("span", "dv-signame", typed); const bar = el("div", "dv-bar"), fill = el("span"); bar.append(fill);
   const msg = el("p", "dv-msg", "Enregistrement de votre signature…");
-  box.append(nm, bar, msg); sign.append(box);
+  const logo = el("div", "dv-logo"); logo.setAttribute("aria-hidden", "true");
+  logo.innerHTML = '<span><svg width="20" height="24" viewBox="0 0 22 26"><path d="M11 1.2C11 1.2 2.5 10.4 2.5 16.3a8.5 8.5 0 0 0 17 0C19.5 10.4 11 1.2 11 1.2z" fill="#fff"/></svg></span>' + PRO.brand;
+  box.prepend(logo, el("h2", null, "Signature de votre devis"), el("p", "dv-num", "Devis n° " + number));
+  box.append(nm, bar, msg); document.body.append(box);
+  const root = document.documentElement, prevOverflow = root.style.overflow; root.style.overflow = "hidden";
   const steps = [[0, "Enregistrement de votre signature…"], [35, "Horodatage de votre devis…"], [65, "Envoi de votre copie à HydroPropreté…"], [90, "Ouverture de l'agenda…"]];
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const D = reduce ? 500 : 2200, t0 = performance.now();
@@ -292,7 +302,7 @@ function signingLoader(sign, typed){
     };
     requestAnimationFrame(tick);
   });
-  return { done, remove: () => box.remove() };
+  return { done, remove: () => { box.remove(); root.style.overflow = prevOverflow; } };
 }
 
 window.HPDevis = { mount, eur };

@@ -112,14 +112,17 @@ input[aria-invalid="true"]{border-color:var(--danger)}
 .back{font:inherit;font-weight:700;background:none;border:0;color:var(--ink);cursor:pointer;padding:8px 4px;flex:none}
 
 /* ---- écran de calcul ---- */
-.calc{padding:36px 18px 44px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
-.calc .pct{font-size:2.4rem;font-weight:700;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
-.calc .bar{width:100%;max-width:380px;height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+/* plein écran, centré, sans défilement pendant l'animation */
+.calc{position:fixed;inset:0;z-index:100000;background:var(--bg);overflow:hidden;padding:max(24px,env(safe-area-inset-top,0px)) 24px max(24px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+.calc h2{font-size:clamp(1.6rem,7vw,2.1rem)}
+.calc .logo{color:var(--ink);margin-bottom:8px}
+.calc .pct{font-size:clamp(3rem,15vw,4rem);font-weight:700;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.calc .bar{width:100%;max-width:380px;height:14px;border-radius:999px;background:var(--line);overflow:hidden}
 .calc .bar span{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#3D6194 0%,#6E9BDB 50%,#3D6194 100%);background-size:200% 100%;animation:shine 1.4s linear infinite}
 @keyframes shine{from{background-position:200% 0}to{background-position:0 0}}
 .calc .msg{color:var(--muted);font-size:.95rem;min-height:1.5em}
-.calc ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%;max-width:380px}
-.calc li{display:flex;align-items:center;gap:10px;font-weight:600;font-size:.95rem;color:var(--muted);opacity:.45;transition:opacity .3s,color .3s}
+.calc ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%;max-width:380px}
+.calc li{display:flex;align-items:center;gap:12px;font-weight:600;font-size:1rem;color:var(--muted);opacity:.45;transition:opacity .3s,color .3s}
 .calc li i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:.8rem;color:transparent;transition:background .3s,border-color .3s,color .3s}
 .calc li.on{opacity:1;color:var(--ink)}
 .calc li.on i{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -240,6 +243,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
     </section>
 
     <section class="calc" id="calc" hidden aria-live="polite" aria-labelledby="calct">
+      <div class="logo" aria-hidden="true"><span class="lm"><svg width="20" height="24" viewBox="0 0 22 26"><path d="M11 1.2C11 1.2 2.5 10.4 2.5 16.3a8.5 8.5 0 0 0 17 0C19.5 10.4 11 1.2 11 1.2z" fill="#fff"/></svg></span><span>HydroPropreté</span></div>
       <h2 id="calct">Calcul de votre prix…</h2>
       <p class="pct" id="calc-pct">0 %</p>
       <div class="bar" role="progressbar" aria-label="Calcul en cours" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="calc-bar"><span id="calc-fill"></span></div>
@@ -306,7 +310,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
   <div class="row"><button type="button" class="btn2" id="ck-no">Refuser</button><button type="button" class="cta" id="ck-yes">Accepter</button></div>
 </div>
 
-<script src="/js/devis-signe.min.js?v=20261128b" defer></script>
+<script src="/js/devis-signe.min.js?v=20261128d" defer></script>
 <script>
 /* ================== À MODIFIER PAR THOMAS ================== */
 const CONFIG = {
@@ -419,7 +423,7 @@ function renderBar(){
 function go(step, noScroll){
   state.step = step;
   document.querySelectorAll("[data-step]").forEach(sec => { sec.hidden = Number(sec.dataset.step) !== step; });
-  $("calc").hidden = true; $("tbar").hidden = false;
+  $("calc").hidden = true; $("tbar").hidden = false; document.documentElement.style.overflow = "";
   const inTunnel = step <= 4;
   $("prog").hidden = !inTunnel;
   $("plabel").textContent = inTunnel ? "Étape " + step + " sur 4 · " + STEP_LABELS[step-1] : "Estimation d'après vos réponses";
@@ -598,7 +602,7 @@ function runCalc(){
   const items = steps.map(([, , done]) => { const li = document.createElement("li"), i = document.createElement("i"); i.textContent = "✓"; li.append(i, document.createTextNode(done)); list.append(li); return li; });
   document.querySelectorAll("[data-step]").forEach(sec => sec.hidden = true);
   $("calc").hidden = false; $("tbar").hidden = true; $("prog").hidden = true; $("plabel").textContent = "Encore quelques secondes";
-  $("tunnel").scrollIntoView({ behavior: "smooth", block: "start" });
+  document.documentElement.style.overflow = "hidden";
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const D = reduce ? 700 : 2500, t0 = performance.now();
   return new Promise(done => {
