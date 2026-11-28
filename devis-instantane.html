@@ -108,6 +108,7 @@
   #devis-app .qd-recap dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
   #devis-app .qd-row { display: flex; flex-wrap: wrap; gap: 10px; }
   #devis-app .qd-cal { min-width: 0; width: 100%; min-height: 760px; border-radius: var(--radius-md); overflow: hidden; }
+  #devis-app .qd-devis { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 16px; }
   #devis-app .qd-cal iframe { width: 100% !important; height: 100% !important; min-height: 760px; border: 0; display: block; }
   #devis-app .qd-ok { background: var(--qd-turq-soft); border: 1.5px solid var(--qd-turq); border-radius: var(--radius-md); padding: 14px; font-weight: 700; }
 
@@ -270,6 +271,10 @@
           <div class="qd-creditinfo" id="credit-note" hidden><b>Avance immédiate : surveillez vos emails.</b> Vous allez recevoir un email envoyé par Abby, au nom d'HydroPropreté, pour renseigner les informations nécessaires à votre inscription (pensez aux spams).</div>
           <dl class="qd-recap" id="recap2"></dl>
           <div class="qd-row"><button type="button" class="qd-btn2" id="edit">Modifier ma demande</button></div>
+          <div class="qd-devis" id="devis-wrap" hidden>
+            <p class="qd-hint">Vérifiez votre devis, puis signez-le en bas : votre agenda s'ouvre aussitôt pour choisir votre créneau.</p>
+            <div id="devis"></div>
+          </div>
           <div id="cal" class="qd-cal"><p class="qd-hint">Chargement du calendrier...</p></div>
           <p class="qd-hint" id="cal-fallback" hidden></p>
         </section>
@@ -366,6 +371,7 @@
 </div>
 
 <script src="js/main.min.js?v=20261001" defer></script>
-<script src="js/devis.min.js?v=20261128e" defer></script>
+<script src="js/devis-signe.min.js?v=20261128" defer></script>
+<script src="js/devis.min.js?v=20261128f" defer></script>
 </body>
 </html>

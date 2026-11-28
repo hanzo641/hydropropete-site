@@ -204,8 +204,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
     </section>
 
     <section class="step" data-step="4" aria-labelledby="s4t" hidden>
-      <h2 id="s4t">Où vous envoyer le devis ?</h2>
-      <p class="hint">Votre prix s'affiche aussitôt. Vous choisissez ensuite votre créneau, et je vous envoie votre devis officiel par email.</p>
+      <h2 id="s4t">Vos coordonnées pour le devis</h2>
+      <p class="hint">Votre prix et votre devis s'affichent aussitôt : vous le signez en ligne, puis vous choisissez votre créneau.</p>
       <div class="fields">
         <div class="fld"><label for="f-first">Prénom</label><input id="f-first" name="firstname" type="text" autocomplete="given-name"><span class="err" id="e-first"></span></div>
         <div class="fld"><label for="f-last">Nom</label><input id="f-last" name="lastname" type="text" autocomplete="family-name"><span class="err" id="e-last"></span></div>
@@ -241,6 +241,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
         <div class="pills" id="q-list"></div>
         <p class="hint">Une erreur dans la liste ? <button type="button" class="linkbtn" id="edit">Modifier mes vitres</button></p>
       </div>
+      <div class="card" id="devis-card" hidden>
+        <h3>Votre devis</h3>
+        <p class="hint">Vérifiez-le, puis signez-le en bas : votre agenda s'ouvre aussitôt pour choisir votre créneau.</p>
+        <div id="devis"></div>
+      </div>
       <div class="card" id="nextcard">
         <h3>Prochaine étape</h3>
         <p class="hint" id="next-txt">Choisissez votre jour et votre heure dans mon agenda : le rendez-vous est confirmé tout de suite. Je vous envoie ensuite votre devis officiel par email, à valider avant l'intervention. Rien à payer maintenant.</p>
@@ -268,7 +273,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
     <div>
       <details><summary>Que comprend le prix ?</summary><p>Le nettoyage de vos vitres à l'intérieur et à l'extérieur, déplacement inclus à Pau et dans l'agglomération. Le prix dépend du nombre et du type de vitres, à partir de 80 €, soit 40 € après crédit d'impôt.</p></details>
       <details><summary>Comment compter mes vitres ?</summary><p>Comptez chaque fenêtre selon son type : une fenêtre à 2 battants compte pour une « fenêtre 2 battants ». En cas de doute, choisissez le type le plus proche : j'ajuste avec vous avant de commencer.</p></details>
-      <details><summary>Le prix affiché est-il définitif ?</summary><p>C'est une estimation d'après vos réponses. Je vous envoie ensuite un devis officiel par email, à valider avant l'intervention. Si une vitre est difficile d'accès ou en très mauvais état, je vous préviens avant de commencer.</p></details>
+      <details><summary>Le prix affiché est-il définitif ?</summary><p>Votre devis reprend les vitres que vous avez indiquées, et vous le signez en ligne. Si elles diffèrent sur place, ou si une vitre est difficile d'accès ou en très mauvais état, je vous propose un nouveau prix avant de commencer, et vous restez libre de refuser.</p></details>
       <details><summary>Comment fonctionne l'avance immédiate ?</summary><p>Vous ne payez que 50 % de la facture : l'Urssaf avance le reste, sans attendre l'année suivante. Vous recevez un email d'Abby pour votre inscription, puis vous validez sur votre espace Urssaf. Réservé aux particuliers, pour leur domicile.</p></details>
     </div>
   </section>
@@ -280,6 +285,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
   <div class="row"><button type="button" class="btn2" id="ck-no">Refuser</button><button type="button" class="cta" id="ck-yes">Accepter</button></div>
 </div>
 
+<script src="/js/devis-signe.min.js?v=20261128" defer></script>
 <script>
 /* ================== À MODIFIER PAR THOMAS ================== */
 const CONFIG = {
@@ -313,11 +319,13 @@ const TYPES = [
    icon:'<path d="M4 34V15l16-9 16 9v19"/><line x1="4" y1="15" x2="36" y2="15"/><line x1="15" y1="15" x2="15" y2="34"/><line x1="25" y1="15" x2="25" y2="34"/><line x1="4" y1="24" x2="36" y2="24"/><line x1="2" y1="34" x2="38" y2="34"/>'}
 ];
 const STEP_LABELS = ["Vos vitres", "Accès", "Adresse", "Coordonnées"];
+/* durée estimée sur le devis, en minutes par vitre (arrondie au quart d'heure, 45 min au minimum) */
+const MINUTES = { f2:10, f1:7, coul:10, pf:12, baie:15, velux:10, petite:5 };
 /* ============================================================ */
 
 const $ = (id) => document.getElementById(id);
 const qty = Object.fromEntries(TYPES.map(t => [t.id, 0]));
-const state = { step: 1, high: null, home: null, sent: false };
+const state = { step: 1, high: null, home: null, sent: false, signed: null };
 const eur = (n) => (Math.round(n*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2}) + " €";
 const track = (ev, data) => { try { if (window.fbq) window.fbq("track", ev, data); } catch(e){} };
 const raw = () => TYPES.reduce((a,t) => a + (t.unit ? t.unit*qty[t.id] : 0), 0);
@@ -326,6 +334,9 @@ const count = () => TYPES.reduce((a,t) => a + qty[t.id], 0);
 const hasGrand = () => qty.grand > 0;
 const lines = () => TYPES.filter(t => qty[t.id]).map(t => qty[t.id] + " × " + t.name);
 const fullName = () => ($("f-first").value.trim() + " " + $("f-last").value.trim()).trim();
+/* devis signable en ligne seulement si le prix est complet : pas de véranda sur photo ni de vitre en hauteur à confirmer */
+const signable = () => price() > 0 && !hasGrand() && state.high !== "oui" && !!window.HPDevis;
+const minutes = () => Math.max(45, Math.ceil(TYPES.reduce((a,t) => a + (MINUTES[t.id] || 0)*qty[t.id], 0) / 15) * 15);
 const address = () => [$("f-addr").value.trim(), ($("f-cp").value.trim() + " " + $("f-city").value.trim()).trim()].filter(Boolean).join(", ");
 
 /* hero : vidéo coupée si l'utilisateur préfère moins d'animations ; avis Google */
@@ -378,8 +389,9 @@ function renderBar(){
     const p = price();
     $("sum1").textContent = p ? eur(p/2) : "Sur devis";
     $("sum2").textContent = p ? "après crédit d'impôt · " + eur(p) : "après votre photo";
-    next.textContent = p ? "Choisir mon créneau" : "Envoyer une photo";
-    next.hidden = !!p && !$("cal").hidden;
+    const toSign = signable() && !state.signed;
+    next.textContent = toSign ? "Signer mon devis" : p ? "Choisir mon créneau" : "Envoyer une photo";
+    next.hidden = !!p && !toSign && !$("cal").hidden;
   }
 }
 
@@ -430,6 +442,7 @@ function recap(forThomas){
   if (forThomas) L.push("Contact : " + fullName() + " · " + $("f-phone").value.trim() + " · " + $("f-email").value.trim());
   else L.push("Téléphone : " + $("f-phone").value.trim());
   const m = $("f-msg").value.trim(); if (m) L.push("Précisions : " + m);
+  if (state.signed) L.push(state.signed.text);
   return L.join("\n");
 }
 function utm(){
@@ -474,12 +487,45 @@ function renderResult(){
   const list = $("q-list"); list.textContent = "";
   lines().concat([state.home || "", state.high === "oui" ? "Vitres en hauteur" : ""]).filter(Boolean)
     .forEach(l => { const s = document.createElement("span"); s.textContent = l; list.append(s); });
-  $("next-txt").textContent = p
-    ? "Choisissez votre jour et votre heure dans mon agenda : le rendez-vous est confirmé tout de suite. Je vous envoie ensuite votre devis officiel par email, à valider avant l'intervention. Rien à payer maintenant."
-    : "Envoyez-moi une photo sur WhatsApp : je vous réponds avec un prix, puis votre devis officiel par email. Rien à payer maintenant.";
+  renderDevis();
   const wa = "Bonjour, j'ai fait une demande sur votre page vitres :\n" + recap(false) + "\nNom : " + fullName();
   $("wa").href = "https://wa.me/" + CONFIG.phoneIntl + "?text=" + encodeURIComponent(wa);
   $("tel").href = "tel:+" + CONFIG.phoneIntl;
+}
+
+function nextText(){
+  const p = price();
+  $("next-txt").textContent = !p
+    ? "Envoyez-moi une photo sur WhatsApp : je vous réponds avec un prix, puis votre devis par email. Rien à payer maintenant."
+    : signable() && !state.signed
+    ? "Signez votre devis ci-dessus : votre agenda s'ouvre aussitôt pour choisir votre jour et votre heure. Rien à payer maintenant, vous réglez après l'intervention sur la facture Abby."
+    : state.signed
+    ? "Choisissez votre jour et votre heure : le rendez-vous est confirmé tout de suite. Rien à payer maintenant, vous réglez après l'intervention sur la facture Abby."
+    : "Choisissez votre jour et votre heure dans mon agenda : le rendez-vous est confirmé tout de suite. Je vous envoie ensuite votre devis par email, à valider avant l'intervention. Rien à payer maintenant.";
+}
+function renderDevis(){
+  const card = $("devis-card"), box = $("devis");
+  card.hidden = !signable(); box.textContent = "";
+  if (signable()){
+    const where = (state.home ? state.home + ", " : "") + address();
+    window.HPDevis.mount(box, {
+      lines: [
+        { label: "Nettoyage de vitres, intérieur et extérieur (prix forfaitaire)", detail: lines().join(", "), amount: price() },
+        { label: "Déplacement à Pau et alentours", amount: null }
+      ],
+      duration: minutes(), total: price(),
+      client: { name: fullName(), address: where, email: $("f-email").value.trim(), phone: $("f-phone").value.trim() },
+      notes: ["Prix établi d'après les vitres que vous avez déclarées. Si elles diffèrent sur place, un nouveau prix vous est proposé avant de commencer, et vous restez libre de le refuser."]
+    }, {
+      source: "Page vitres HydroPropreté",
+      onSigned: (info) => {
+        state.signed = info;
+        try { if (window.fbq) window.fbq("trackCustom", "DevisSigne", { value: price(), currency: "EUR" }); } catch(e){}
+        nextText(); openCalendar();
+      }
+    });
+  }
+  nextText();
 }
 
 function loadCalendly(cb){
@@ -533,7 +579,10 @@ async function next(){
     if (ok) track("Lead", { value: price(), currency: "EUR" });
     renderResult(); go(5); return;
   }
-  if (s === 5){ if (price()) openCalendar(); else { track("Contact"); window.open($("wa").href, "_blank", "noopener"); } }
+  if (s === 5){
+    if (signable() && !state.signed){ const sg = document.querySelector("#devis .dv-sign"); if (sg) sg.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (price()) openCalendar(); else { track("Contact"); window.open($("wa").href, "_blank", "noopener"); }
+  }
 }
 
 $("next").addEventListener("click", next);
@@ -541,7 +590,7 @@ $("back").addEventListener("click", () => go(Math.max(1, state.step - 1)));
 $("form").addEventListener("submit", (e) => { e.preventDefault(); next(); });
 $("go").addEventListener("click", (e) => { e.preventDefault(); $("tunnel").scrollIntoView({ behavior: "smooth", block: "start" }); });
 /* après "Modifier mes vitres", la demande déjà envoyée est renvoyée avec "Mise à jour" dans l'objet */
-$("edit").addEventListener("click", () => { $("cal").hidden = true; $("cal").textContent = ""; $("booked").hidden = true; go(1); });
+$("edit").addEventListener("click", () => { state.signed = null; $("devis").textContent = ""; $("cal").hidden = true; $("cal").textContent = ""; $("booked").hidden = true; go(1); });
 document.querySelectorAll("[data-high]").forEach(b => b.addEventListener("click", () => {
   state.high = b.dataset.high;
   document.querySelectorAll("[data-high]").forEach(x => x.setAttribute("aria-checked", x === b ? "true" : "false"));
@@ -560,7 +609,7 @@ window.addEventListener("message", (ev) => {
   if (ev.origin !== "https://calendly.com" || !ev.data || ev.data.event !== "calendly.event_scheduled") return;
   track("Schedule", { value: price(), currency: "EUR" });
   const b = $("booked"); b.hidden = false;
-  b.textContent = "Rendez-vous confirmé ! Vous recevez un email de confirmation, puis votre devis officiel. Surveillez aussi l'email d'Abby pour l'avance immédiate (pensez aux spams).";
+  b.textContent = "Rendez-vous confirmé ! Vous recevez un email de confirmation" + (state.signed ? ". Votre devis signé est bien enregistré." : ", puis votre devis.") + " Surveillez aussi l'email d'Abby pour l'avance immédiate (pensez aux spams).";
   b.scrollIntoView({ behavior: "smooth", block: "center" });
 });
 

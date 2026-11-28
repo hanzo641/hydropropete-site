@@ -28,6 +28,7 @@ const SERVICES = [
 const $ = (id) => document.getElementById(id);
 const qty = {};
 let bubbleDismissed = false;
+let signed = null;   // devis signé en ligne (n°, date), null tant que non signé
 /* mêmes types et mêmes prix que la page /vitres : on compte des fenêtres, pas des pans.
    Minimum 80 € (40 € après crédit d'impôt). */
 const WIN = [
@@ -128,6 +129,7 @@ function summaryRows(){
   const e = estimate();
   if (chosen().length && e.count) rows.push(["Estimation", eur(e.net) + (e.quote ? " + devis" : "") + " (" + eur(e.net/2) + " après crédit d'impôt)"]);
   rows.push(["Avance immédiate", "Incluse"]);
+  if (signed) rows.push(["Devis", signed.text]);
   return rows;
 }
 function fillDl(dl, rows){
@@ -214,10 +216,43 @@ function showFallback(){
   const num = document.createElement("p"); num.className = "qd-hint"; num.textContent = "Besoin d'aide ? " + CONFIG.phone + " · " + CONFIG.email;
   fb.append(num);
 }
+/* devis signé en ligne quand tout est chiffré (pas de prestation "sur devis") ; sinon réservation directe */
+const signable = () => { const e = estimate(); return e.count > 0 && !e.quote && !!window.HPDevis; };
+const contactRows = () => [["Nom",fullName()],["Téléphone",$("f-phone").value.trim()],["Email",$("f-email").value.trim()],["Adresse",$("f-addr").value.trim()]];
+function quoteData(){
+  const e = estimate(), lines = [];
+  chosen().forEach(s => {
+    if (s.id === "vitres") lines.push({ label: "Nettoyage de vitres, intérieur et extérieur (prix forfaitaire)", detail: winText(), amount: winTotal() });
+    else if (s.price) lines.push({ label: s.name, detail: qty[s.id] > 1 ? qty[s.id] + " × " + eur(s.price) : null, amount: s.price*qty[s.id] });
+  });
+  if (e.disc) lines.push({ label: "Remise de 50 % sur le 2e article", amount: -e.disc });
+  lines.push({ label: "Déplacement à Pau et alentours", amount: null });
+  return {
+    lines, total: e.net,
+    client: { name: fullName(), address: $("f-addr").value.trim(), email: $("f-email").value.trim(), phone: $("f-phone").value.trim() },
+    notes: ["Prix établi d'après les éléments que vous avez déclarés. S'ils diffèrent sur place, un nouveau prix vous est proposé avant de commencer, et vous restez libre de le refuser."]
+  };
+}
 function openCalendar(){
   $("steps").hidden = true; $("calstep").hidden = false; $("booked").hidden = true; $("credit-note").hidden = false; renderBubble();
-  fillDl($("recap2"), summaryRows().concat([["Nom",fullName()],["Téléphone",$("f-phone").value.trim()],["Email",$("f-email").value.trim()],["Adresse",$("f-addr").value.trim()]]));
-  const el = $("cal"); el.textContent = ""; el.style.minHeight = "760px"; $("cal-fallback").hidden = true;
+  fillDl($("recap2"), summaryRows().concat(contactRows()));
+  const toSign = signable() && !signed;
+  $("devis-wrap").hidden = !toSign; $("h-cal").textContent = toSign ? "Signez votre devis, puis choisissez votre créneau" : "Choisissez votre jour et votre heure";
+  if (toSign){
+    $("cal").textContent = ""; $("cal").hidden = true; $("cal-fallback").hidden = true;
+    window.HPDevis.mount($("devis"), quoteData(), { source: "Devis instantané HydroPropreté", onSigned: (info) => {
+      signed = info; track('quote_signed', { value: estimate().net });
+      fillDl($("recap2"), summaryRows().concat(contactRows()));
+      $("h-cal").textContent = "Choisissez votre jour et votre heure"; loadCal();
+    }});
+    $("calstep").scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+  loadCal();
+  $("calstep").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function loadCal(){
+  const el = $("cal"); el.hidden = false; el.textContent = ""; el.style.minHeight = "760px"; $("cal-fallback").hidden = true;
   const timer = setTimeout(() => { if (!el.querySelector("iframe")) showFallback(); }, 8000);
   loadCalendly(ok => {
     if (!ok){ clearTimeout(timer); showFallback(); return; }
@@ -232,7 +267,7 @@ function openCalendar(){
       });
     } catch(e){ showFallback(); }
   });
-  $("calstep").scrollIntoView({behavior:"smooth",block:"start"});
+  if (signed) el.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 let tmp = null;
@@ -281,12 +316,12 @@ window.addEventListener("message", (ev) => {
   if (ev.data.event !== "calendly.event_scheduled") return;
   track('generate_lead', { method: 'calendly' });
   const b = $("booked"); b.hidden = false;
-  b.textContent = "Rendez-vous confirmé ! Vous recevez un email de confirmation. Vous allez aussi recevoir un email d'Abby pour votre avance immédiate : pensez à vérifier vos spams.";
+  b.textContent = "Rendez-vous confirmé ! Vous recevez un email de confirmation." + (signed ? " Votre devis signé est bien enregistré." : "") + " Vous allez aussi recevoir un email d'Abby pour votre avance immédiate : pensez à vérifier vos spams.";
   b.scrollIntoView({behavior:"smooth",block:"center"});
 });
 
 $("bubble-cta").onclick = () => { bubbleDismissed = true; renderBubble(); $("h-info").scrollIntoView({behavior:"smooth",block:"start"}); $("f-firstname").focus({preventScroll:true}); };
 $("ph-hint").textContent = CONFIG.phone;
-$("edit").onclick = () => { $("calstep").hidden = true; $("steps").hidden = false; bubbleDismissed = false; renderBubble(); $("steps").scrollIntoView({behavior:"smooth",block:"start"}); };
+$("edit").onclick = () => { signed = null; $("devis").textContent = ""; $("calstep").hidden = true; $("steps").hidden = false; bubbleDismissed = false; renderBubble(); $("steps").scrollIntoView({behavior:"smooth",block:"start"}); };
 $("form").addEventListener("submit", (ev) => { ev.preventDefault(); if (validate()) openCalendar(); });
 changed();
