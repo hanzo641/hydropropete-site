@@ -3,7 +3,7 @@
 <!-- page d'atterrissage des pubs Meta : hors de Google pour ne pas concurrencer pages/nettoyage-vitres-pau.html -->
 <meta name="robots" content="noindex">
 <title>Nettoyage de vitres à Pau, votre prix en 2 minutes | HydroPropreté</title>
-<meta name="description" content="Nettoyage de vitres à Pau, intérieur et extérieur, sans traces. Dès 60 € après crédit d'impôt. Votre prix en 2 minutes.">
+<meta name="description" content="Nettoyage de vitres à Pau, intérieur et extérieur, sans traces. Dès 40 € après crédit d'impôt. Votre prix en 2 minutes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
 <style>
@@ -154,10 +154,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
     <div class="logo"><span class="lm" aria-hidden="true"><svg width="20" height="24" viewBox="0 0 22 26"><path d="M11 1.2C11 1.2 2.5 10.4 2.5 16.3a8.5 8.5 0 0 0 17 0C19.5 10.4 11 1.2 11 1.2z" fill="#fff"/></svg></span><span>HydroPropreté</span><span class="rating" id="rating" hidden></span></div>
     <h1>Vos vitres, enfin impeccables</h1>
     <p class="sub">Nettoyage de vitres à Pau et alentours, intérieur et extérieur, sans traces. Votre prix en 2 minutes, et votre créneau dans la foulée.</p>
-    <div class="price"><span class="big"><small>Dès</small>60 €</span><span class="pill">après crédit d'impôt*</span></div>
+    <div class="price"><span class="big"><small>Dès</small>40 €</span><span class="pill">après crédit d'impôt*</span></div>
     <div class="tags"><span class="tag">Déplacement inclus à Pau</span><span class="tag">Sans traces</span><span class="tag">Réservation en ligne</span></div>
     <a class="cta" href="#tunnel" id="go">Obtenir mon prix</a>
-    <p class="foot">* Soit 120 € avant le crédit d'impôt de 50 % sur les services à domicile. Avec l'avance immédiate, vous ne payez que la moitié. Pour les particuliers, à leur domicile.</p>
+    <p class="foot">* Soit 80 € avant le crédit d'impôt de 50 % sur les services à domicile. Avec l'avance immédiate, vous ne payez que la moitié. Pour les particuliers, à leur domicile.</p>
   </div>
 </header>
 
@@ -274,7 +274,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
   <section class="card" aria-labelledby="hfaq">
     <h2 id="hfaq" style="font-size:1.15rem">Questions fréquentes</h2>
     <div>
-      <details><summary>Que comprend le prix ?</summary><p>Le nettoyage de vos vitres à l'intérieur et à l'extérieur, déplacement inclus à Pau et dans l'agglomération. Le prix dépend du nombre et du type de vitres, à partir de 120 €, soit 60 € après crédit d'impôt.</p></details>
+      <details><summary>Que comprend le prix ?</summary><p>Le nettoyage de vos vitres à l'intérieur et à l'extérieur, déplacement inclus à Pau et dans l'agglomération. Le prix dépend du nombre et du type de vitres, à partir de 80 €, soit 40 € après crédit d'impôt.</p></details>
       <details><summary>Comment compter mes vitres ?</summary><p>Comptez chaque fenêtre selon son type : une fenêtre à 2 battants compte pour une « fenêtre 2 battants ». En cas de doute, choisissez le type le plus proche : j'ajuste avec vous avant de commencer.</p></details>
       <details><summary>Le prix affiché est-il définitif ?</summary><p>C'est une estimation d'après vos réponses. Je vous envoie ensuite un devis officiel par email, à valider avant l'intervention. Si une vitre est difficile d'accès ou en très mauvais état, je vous préviens avant de commencer.</p></details>
       <details><summary>Comment fonctionne l'avance immédiate ?</summary><p>Vous ne payez que 50 % de la facture : l'Urssaf avance le reste, sans attendre l'année suivante. Vous recevez un email d'Abby pour votre inscription, puis vous validez sur votre espace Urssaf. Réservé aux particuliers, pour leur domicile.</p></details>
@@ -299,23 +299,23 @@ const CONFIG = {
   web3formsKey: "835c4ca0-cec9-4e22-9880-a8d42cb90dba",
   rating: { show: true }   // 5 étoiles Google affichées en haut (mets show:false pour les cacher)
 };
-/* Prix calés sur VitClean (Lyon) : 120 € minimum (60 € après crédit d'impôt), puis un prix par vitre.
-   Référence : 5 fenêtres 2 battants + 2 baies vitrées = 120 €. Le client ne voit que son total. */
-const PRICE_MIN = 120;
+/* Prix : environ les 2/3 de VitClean (Lyon). 80 € minimum (40 € après crédit d'impôt), puis un prix par vitre.
+   Référence : 5 fenêtres 2 battants + 2 baies vitrées = 82 €. Le client ne voit que son total. */
+const PRICE_MIN = 80;
 const TYPES = [
-  {id:"f2", name:"Fenêtre 2 battants", desc:"Deux vantaux qui s'ouvrent vers l'intérieur", unit:15,
+  {id:"f2", name:"Fenêtre 2 battants", desc:"Deux vantaux qui s'ouvrent vers l'intérieur", unit:10,
    icon:'<rect x="7" y="5" width="26" height="24" rx="1.5"/><line x1="20" y1="5" x2="20" y2="29"/><line x1="16" y1="16" x2="16" y2="19"/><line x1="24" y1="16" x2="24" y2="19"/><line x1="4" y1="34" x2="36" y2="34"/>'},
-  {id:"f1", name:"Fenêtre 1 battant", desc:"Un seul vantail qui s'ouvre vers l'intérieur", unit:10,
+  {id:"f1", name:"Fenêtre 1 battant", desc:"Un seul vantail qui s'ouvre vers l'intérieur", unit:7,
    icon:'<rect x="11" y="5" width="18" height="24" rx="1.5"/><line x1="25" y1="16" x2="25" y2="19"/><line x1="4" y1="34" x2="36" y2="34"/>'},
-  {id:"coul", name:"Fenêtre coulissante", desc:"Les vitres glissent l'une derrière l'autre", unit:15,
+  {id:"coul", name:"Fenêtre coulissante", desc:"Les vitres glissent l'une derrière l'autre", unit:10,
    icon:'<rect x="5" y="7" width="30" height="22" rx="1.5"/><line x1="20" y1="7" x2="20" y2="29"/><path d="M15 18H9m0 0l3-3m-3 3l3 3"/><line x1="4" y1="34" x2="36" y2="34"/>'},
-  {id:"pf", name:"Porte-fenêtre", desc:"Descend jusqu'au sol et s'ouvre comme une porte", unit:20,
+  {id:"pf", name:"Porte-fenêtre", desc:"Descend jusqu'au sol et s'ouvre comme une porte", unit:14,
    icon:'<rect x="10" y="3" width="20" height="31" rx="1.5"/><line x1="20" y1="3" x2="20" y2="34"/><line x1="17" y1="18" x2="17" y2="21"/><line x1="23" y1="18" x2="23" y2="21"/><line x1="4" y1="34" x2="36" y2="34"/>'},
-  {id:"baie", name:"Baie vitrée", desc:"Grande vitre jusqu'au sol, le plus souvent coulissante", unit:22.5,
+  {id:"baie", name:"Baie vitrée", desc:"Grande vitre jusqu'au sol, le plus souvent coulissante", unit:16,
    icon:'<rect x="3" y="5" width="34" height="29" rx="1.5"/><line x1="20" y1="5" x2="20" y2="34"/><path d="M25 19h6m0 0l-3-3m3 3l-3 3"/><line x1="1" y1="34" x2="39" y2="34"/>'},
-  {id:"velux", name:"Fenêtre de toit (Velux)", desc:"Posée dans la pente du toit, accessible à l'escabeau", unit:15,
+  {id:"velux", name:"Fenêtre de toit (Velux)", desc:"Posée dans la pente du toit, accessible à l'escabeau", unit:10,
    icon:'<path d="M4 31L36 9"/><path d="M13 22.5l12-8.3 3.5 5-12 8.3z"/><line x1="4" y1="34" x2="36" y2="34"/>'},
-  {id:"petite", name:"Petite vitre", desc:"Imposte, porte vitrée, paroi de douche, miroir", unit:7.5,
+  {id:"petite", name:"Petite vitre", desc:"Imposte, porte vitrée, paroi de douche, miroir", unit:5,
    icon:'<rect x="12" y="6" width="16" height="22" rx="1.5"/><path d="M15 10l4-3"/><path d="M15 15l8-6"/><line x1="4" y1="34" x2="36" y2="34"/>'},
   {id:"grand", name:"Véranda ou verrière", desc:"Grande installation vitrée", unit:null, badge:"Chiffrée sur photo",
    icon:'<path d="M4 34V15l16-9 16 9v19"/><line x1="4" y1="15" x2="36" y2="15"/><line x1="15" y1="15" x2="15" y2="34"/><line x1="25" y1="15" x2="25" y2="34"/><line x1="4" y1="24" x2="36" y2="24"/><line x1="2" y1="34" x2="38" y2="34"/>'}

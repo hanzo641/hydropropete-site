@@ -11,7 +11,7 @@ const SERVICES = [
   {id:"matelas1", name:"Matelas 1 place", price:60, kind:"count"},
   {id:"matelas2", name:"Matelas 2 places", price:90, kind:"count"},
   {id:"tapis", name:"Tapis", label:"50 à 120 € selon la taille", kind:"count"},
-  {id:"vitres", name:"Vitres", label:"Dès 120 €, soit 60 € après crédit d'impôt", kind:"windows"},
+  {id:"vitres", name:"Vitres", label:"Dès 80 €, soit 40 € après crédit d'impôt", kind:"windows"},
   {id:"menage", name:"Ménage et entretien", label:"35 € de l'heure", kind:"toggle"},
   {id:"logement", name:"Départ locataire, remise en état", label:"Sur devis", kind:"toggle"},
   {id:"autre", name:"Autre demande", label:"Sur devis", kind:"toggle"},
@@ -29,15 +29,15 @@ const $ = (id) => document.getElementById(id);
 const qty = {};
 let bubbleDismissed = false;
 const WIN = [
-  {id:"classic", name:"Fenêtre classique", sub:"Moins de 1 m², compter chaque battant", price:7.5, label:["fenêtre","fenêtres"]},
-  {id:"porte", name:"Porte-fenêtre", sub:"De 1 à 2 m², compter chaque battant", price:10, label:["porte-fenêtre","portes-fenêtres"]},
-  {id:"baie", name:"Baie vitrée", sub:"De 2 à 4 m², compter chaque panneau", price:11.25, label:["baie vitrée","baies vitrées"]},
-  {id:"velux", name:"Fenêtre de toit", sub:"Accessible à l'escabeau", price:15, label:["fenêtre de toit","fenêtres de toit"]}
+  {id:"classic", name:"Fenêtre classique", sub:"Moins de 1 m², compter chaque battant", price:5, label:["fenêtre","fenêtres"]},
+  {id:"porte", name:"Porte-fenêtre", sub:"De 1 à 2 m², compter chaque battant", price:7, label:["porte-fenêtre","portes-fenêtres"]},
+  {id:"baie", name:"Baie vitrée", sub:"De 2 à 4 m², compter chaque panneau", price:8, label:["baie vitrée","baies vitrées"]},
+  {id:"velux", name:"Fenêtre de toit", sub:"Accessible à l'escabeau", price:10, label:["fenêtre de toit","fenêtres de toit"]}
 ];
 const win = {classic:0, porte:0, baie:0, velux:0};
-/* prix calés sur VitClean, comme la page /vitres : prix au pan, minimum 120 € (60 € après crédit d'impôt).
-   Une fenêtre 2 battants = 2 pans = 15 €, une baie vitrée = 2 panneaux = 22,50 €. */
-const WIN_MIN = 120;
+/* mêmes prix que la page /vitres : prix au pan, minimum 80 € (40 € après crédit d'impôt).
+   Une fenêtre 2 battants = 2 pans = 10 €, une baie vitrée = 2 panneaux = 16 €. */
+const WIN_MIN = 80;
 const winRaw = (o) => WIN.reduce((a,w) => a + w.price*o[w.id], 0);
 const winPrice = (o) => { const t = winRaw(o); return t > 0 ? Math.max(WIN_MIN, t) : 0; };
 const winTotal = () => winPrice(win);
