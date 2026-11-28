@@ -111,6 +111,19 @@ input[aria-invalid="true"]{border-color:var(--danger)}
 .tbar .cta{padding:13px 24px;font-size:1rem;flex:none}
 .back{font:inherit;font-weight:700;background:none;border:0;color:var(--ink);cursor:pointer;padding:8px 4px;flex:none}
 
+/* ---- écran de calcul ---- */
+.calc{padding:36px 18px 44px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.calc .pct{font-size:2.4rem;font-weight:700;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.calc .bar{width:100%;max-width:380px;height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+.calc .bar span{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#3D6194 0%,#6E9BDB 50%,#3D6194 100%);background-size:200% 100%;animation:shine 1.4s linear infinite}
+@keyframes shine{from{background-position:200% 0}to{background-position:0 0}}
+.calc .msg{color:var(--muted);font-size:.95rem;min-height:1.5em}
+.calc ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%;max-width:380px}
+.calc li{display:flex;align-items:center;gap:10px;font-weight:600;font-size:.95rem;color:var(--muted);opacity:.45;transition:opacity .3s,color .3s}
+.calc li i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:.8rem;color:transparent;transition:background .3s,border-color .3s,color .3s}
+.calc li.on{opacity:1;color:var(--ink)}
+.calc li.on i{background:var(--ok);border-color:var(--ok);color:#fff}
+
 /* ---- résultat ---- */
 .quote{border:2.5px solid var(--ink);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:10px}
 .qline{display:flex;align-items:center;gap:12px;font-weight:600;border-bottom:1px solid var(--line);padding-bottom:12px}
@@ -224,6 +237,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
       </div>
       <p class="hp" aria-hidden="true"><label>Ne pas remplir <input id="f-bot" name="botcheck" type="text" tabindex="-1" autocomplete="off"></label></p>
       <p class="foot">Vos coordonnées servent uniquement à établir et suivre votre devis. Elles ne sont jamais transmises à des tiers. <a href="/politique-confidentialite">Politique de confidentialité</a></p>
+    </section>
+
+    <section class="calc" id="calc" hidden aria-live="polite" aria-labelledby="calct">
+      <h2 id="calct">Calcul de votre prix…</h2>
+      <p class="pct" id="calc-pct">0 %</p>
+      <div class="bar" role="progressbar" aria-label="Calcul en cours" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="calc-bar"><span id="calc-fill"></span></div>
+      <p class="msg" id="calc-msg">Analyse de vos vitres…</p>
+      <ul id="calc-list"></ul>
     </section>
 
     <section class="step" data-step="5" aria-labelledby="s5t" hidden>
@@ -398,6 +419,7 @@ function renderBar(){
 function go(step, noScroll){
   state.step = step;
   document.querySelectorAll("[data-step]").forEach(sec => { sec.hidden = Number(sec.dataset.step) !== step; });
+  $("calc").hidden = true; $("tbar").hidden = false;
   const inTunnel = step <= 4;
   $("prog").hidden = !inTunnel;
   $("plabel").textContent = inTunnel ? "Étape " + step + " sur 4 · " + STEP_LABELS[step-1] : "Estimation d'après vos réponses";
@@ -563,6 +585,34 @@ function openCalendar(){
   el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+/* petite animation "calcul de votre prix" (≈ 2,5 s, plus courte si l'utilisateur limite les animations) ;
+   la demande part par email pendant ce temps */
+function runCalc(){
+  const n = count(), steps = [
+    [0,  "Analyse de vos vitres…",            n + (n > 1 ? " vitres prises en compte" : " vitre prise en compte")],
+    [30, "Vérification de l'accès et de l'adresse…", "Accès et adresse vérifiés"],
+    [58, "Application du crédit d'impôt…",   "Crédit d'impôt de 50 % appliqué"],
+    [82, "Préparation de votre devis…",      "Votre devis est prêt"]
+  ];
+  const list = $("calc-list"); list.textContent = "";
+  const items = steps.map(([, , done]) => { const li = document.createElement("li"), i = document.createElement("i"); i.textContent = "✓"; li.append(i, document.createTextNode(done)); list.append(li); return li; });
+  document.querySelectorAll("[data-step]").forEach(sec => sec.hidden = true);
+  $("calc").hidden = false; $("tbar").hidden = true; $("prog").hidden = true; $("plabel").textContent = "Encore quelques secondes";
+  $("tunnel").scrollIntoView({ behavior: "smooth", block: "start" });
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const D = reduce ? 700 : 2500, t0 = performance.now();
+  return new Promise(done => {
+    const tick = (t) => {
+      const k = Math.min(1, (t - t0) / D), pct = Math.round(100 * (1 - Math.pow(1 - k, 1.6)));
+      $("calc-fill").style.width = pct + "%"; $("calc-pct").textContent = pct + " %"; $("calc-bar").setAttribute("aria-valuenow", String(pct));
+      let cur = 0; steps.forEach(([at], i) => { if (pct >= at) cur = i; items[i].classList.toggle("on", pct >= (steps[i+1] ? steps[i+1][0] : 99)); });
+      $("calc-msg").textContent = pct >= 100 ? "C'est prêt !" : steps[cur][1];
+      if (k < 1) requestAnimationFrame(tick); else setTimeout(done, reduce ? 100 : 350);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
 let busy = false;
 async function next(){
   if (busy) return;
@@ -574,7 +624,7 @@ async function next(){
     if (!validate4()) return firstError();
     busy = true;
     const btn = $("next"); btn.disabled = true; btn.textContent = "Un instant…";
-    const ok = await sendLead();
+    const [ok] = await Promise.all([sendLead(), runCalc()]);
     busy = false;
     if (ok) track("Lead", { value: price(), currency: "EUR" });
     renderResult(); go(5); return;
