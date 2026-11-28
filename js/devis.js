@@ -28,15 +28,18 @@ const SERVICES = [
 const $ = (id) => document.getElementById(id);
 const qty = {};
 let bubbleDismissed = false;
+/* mêmes types et mêmes prix que la page /vitres : on compte des fenêtres, pas des pans.
+   Minimum 80 € (40 € après crédit d'impôt). */
 const WIN = [
-  {id:"classic", name:"Fenêtre classique", sub:"Moins de 1 m², compter chaque battant", price:5, label:["fenêtre","fenêtres"]},
-  {id:"porte", name:"Porte-fenêtre", sub:"De 1 à 2 m², compter chaque battant", price:7, label:["porte-fenêtre","portes-fenêtres"]},
-  {id:"baie", name:"Baie vitrée", sub:"De 2 à 4 m², compter chaque panneau", price:8, label:["baie vitrée","baies vitrées"]},
-  {id:"velux", name:"Fenêtre de toit", sub:"Accessible à l'escabeau", price:10, label:["fenêtre de toit","fenêtres de toit"]}
+  {id:"f2", name:"Fenêtre 2 battants", sub:"Deux vantaux qui s'ouvrent vers l'intérieur", price:10, label:["fenêtre 2 battants","fenêtres 2 battants"]},
+  {id:"f1", name:"Fenêtre 1 battant", sub:"Un seul vantail", price:7, label:["fenêtre 1 battant","fenêtres 1 battant"]},
+  {id:"coul", name:"Fenêtre coulissante", sub:"Les vitres glissent l'une derrière l'autre", price:10, label:["fenêtre coulissante","fenêtres coulissantes"]},
+  {id:"pf", name:"Porte-fenêtre", sub:"Descend jusqu'au sol, s'ouvre comme une porte", price:14, label:["porte-fenêtre","portes-fenêtres"]},
+  {id:"baie", name:"Baie vitrée", sub:"Grande vitre jusqu'au sol, souvent coulissante", price:16, label:["baie vitrée","baies vitrées"]},
+  {id:"velux", name:"Fenêtre de toit", sub:"Accessible à l'escabeau", price:10, label:["fenêtre de toit","fenêtres de toit"]},
+  {id:"petite", name:"Petite vitre", sub:"Imposte, porte vitrée, paroi de douche", price:5, label:["petite vitre","petites vitres"]}
 ];
-const win = {classic:0, porte:0, baie:0, velux:0};
-/* mêmes prix que la page /vitres : prix au pan, minimum 80 € (40 € après crédit d'impôt).
-   Une fenêtre 2 battants = 2 pans = 10 €, une baie vitrée = 2 panneaux = 16 €. */
+const win = Object.fromEntries(WIN.map(w => [w.id, 0]));
 const WIN_MIN = 80;
 const winRaw = (o) => WIN.reduce((a,w) => a + w.price*o[w.id], 0);
 const winPrice = (o) => { const t = winRaw(o); return t > 0 ? Math.max(WIN_MIN, t) : 0; };
