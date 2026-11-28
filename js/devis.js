@@ -11,7 +11,7 @@ const SERVICES = [
   {id:"matelas1", name:"Matelas 1 place", price:60, kind:"count"},
   {id:"matelas2", name:"Matelas 2 places", price:90, kind:"count"},
   {id:"tapis", name:"Tapis", label:"50 à 120 € selon la taille", kind:"count"},
-  {id:"vitres", name:"Vitres", label:"Dès 60 €, déplacement inclus", kind:"windows"},
+  {id:"vitres", name:"Vitres", label:"Dès 120 €, soit 60 € après crédit d'impôt", kind:"windows"},
   {id:"menage", name:"Ménage et entretien", label:"35 € de l'heure", kind:"toggle"},
   {id:"logement", name:"Départ locataire, remise en état", label:"Sur devis", kind:"toggle"},
   {id:"autre", name:"Autre demande", label:"Sur devis", kind:"toggle"},
@@ -29,17 +29,17 @@ const $ = (id) => document.getElementById(id);
 const qty = {};
 let bubbleDismissed = false;
 const WIN = [
-  {id:"classic", name:"Fenêtre classique", sub:"Moins de 1 m², 2,50 € le pan", price:2.5, label:["fenêtre","fenêtres"]},
-  {id:"porte", name:"Porte-fenêtre", sub:"De 1 à 2 m², 4 € le pan", price:4, label:["porte-fenêtre","portes-fenêtres"]},
-  {id:"baie", name:"Baie vitrée", sub:"De 2 à 4 m², 6 € le pan", price:6, label:["baie vitrée","baies vitrées"]},
-  {id:"velux", name:"Fenêtre de toit", sub:"Accessible, 5 € l'unité", price:5, label:["fenêtre de toit","fenêtres de toit"]}
+  {id:"classic", name:"Fenêtre classique", sub:"Moins de 1 m², compter chaque battant", price:7.5, label:["fenêtre","fenêtres"]},
+  {id:"porte", name:"Porte-fenêtre", sub:"De 1 à 2 m², compter chaque battant", price:10, label:["porte-fenêtre","portes-fenêtres"]},
+  {id:"baie", name:"Baie vitrée", sub:"De 2 à 4 m², compter chaque panneau", price:11.25, label:["baie vitrée","baies vitrées"]},
+  {id:"velux", name:"Fenêtre de toit", sub:"Accessible à l'escabeau", price:15, label:["fenêtre de toit","fenêtres de toit"]}
 ];
 const win = {classic:0, porte:0, baie:0, velux:0};
-/* prix interne : forfait déplacement + mise en place, puis prix au pan, minimum 60 €.
-   Le forfait n'est jamais affiché au client : il ne voit que son total (même calcul que /vitres). */
-const WIN_FORFAIT = 45, WIN_MIN = 60;
+/* prix calés sur VitClean, comme la page /vitres : prix au pan, minimum 120 € (60 € après crédit d'impôt).
+   Une fenêtre 2 battants = 2 pans = 15 €, une baie vitrée = 2 panneaux = 22,50 €. */
+const WIN_MIN = 120;
 const winRaw = (o) => WIN.reduce((a,w) => a + w.price*o[w.id], 0);
-const winPrice = (o) => { const t = winRaw(o); return t > 0 ? Math.max(WIN_MIN, WIN_FORFAIT + t) : 0; };
+const winPrice = (o) => { const t = winRaw(o); return t > 0 ? Math.max(WIN_MIN, t) : 0; };
 const winTotal = () => winPrice(win);
 const winText = () => WIN.filter(w => win[w.id]).map(w => win[w.id] + " " + w.label[win[w.id]>1?1:0]).join(", ");
 const eur = (n) => (Math.round(n*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2}) + " €";
@@ -250,7 +250,7 @@ function renderWin(){
   });
   const raw = winRaw(tmp);
   $("win-total").textContent = eur(winPrice(tmp));
-  $("win-note").textContent = raw > 0 ? "Intérieur et extérieur, déplacement inclus à Pau." : "Dès " + eur(WIN_MIN) + ", intérieur et extérieur, déplacement inclus à Pau.";
+  $("win-note").textContent = raw > 0 ? "Intérieur et extérieur, déplacement inclus à Pau." : "Dès " + eur(WIN_MIN) + ", soit " + eur(WIN_MIN/2) + " après crédit d'impôt. Intérieur et extérieur, déplacement inclus à Pau.";
   $("win-ok").disabled = !WIN.some(w => tmp[w.id] > 0);
 }
 function openWin(){
