@@ -101,11 +101,6 @@ textarea{min-height:76px;resize:vertical}
 input[aria-invalid="true"]{border-color:var(--danger)}
 .err{color:var(--danger);font-size:.82rem}
 .err:empty{display:none}
-.credit{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:16px;padding:14px;background:var(--bg);cursor:pointer}
-.credit input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--turq);flex:none}
-.credit .ct{display:flex;flex-direction:column;gap:3px}
-.credit .ct span{font-size:.85rem;font-weight:500;color:var(--muted)}
-.credit.on{border-color:var(--turq);background:var(--turq-soft)}
 .creditinfo{background:var(--turq-soft);border:1.5px solid var(--turq);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:.9rem}
 .creditinfo ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -131,7 +126,9 @@ input[aria-invalid="true"]{border-color:var(--danger)}
 .who{flex-direction:row;align-items:flex-start}
 .who .lm{width:56px;height:56px;border-radius:50%}
 .who>div{display:flex;flex-direction:column;gap:6px}
-.cal{min-width:0;width:100%;min-height:680px;border-radius:14px;overflow:hidden}
+.cal{min-width:0;width:100%;height:1060px;border-radius:14px;overflow:hidden}
+.cal iframe{width:100%!important;height:100%!important;border:0;display:block}
+@media (min-width:700px){ .cal{height:760px} }
 .ok{background:var(--turq-soft);border:1.5px solid var(--turq);border-radius:14px;padding:14px;font-weight:700}
 .linkbtn{font:inherit;font-weight:600;background:none;border:0;color:var(--ink);cursor:pointer;text-decoration:underline;padding:0}
 details{border-top:1px solid var(--line);padding:12px 0}
@@ -216,13 +213,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
         <div class="fld full"><label for="f-phone">Téléphone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="06 12 34 56 78"><span class="err" id="e-phone"></span></div>
         <div class="fld full"><label for="f-msg">Précisions (facultatif)</label><textarea id="f-msg" name="message" placeholder="Étage, vitres très sales, accès, jour souhaité..."></textarea></div>
       </div>
-      <label class="credit" id="credit-box" for="f-credit">
-        <input type="checkbox" id="f-credit" name="credit">
-        <span class="ct"><b>Je souhaite l'avance immédiate du crédit d'impôt</b>
-        <span>Vous ne payez que la moitié le jour de l'intervention. Réservé aux particuliers, à leur domicile.</span></span>
-      </label>
-      <div class="creditinfo" id="credit-info" hidden>
-        <b>Comment ça se passe ?</b>
+      <div class="creditinfo" id="credit-info">
+        <b>Avance immédiate incluse : vous ne payez que la moitié</b>
         <ol>
           <li>Vous réservez votre créneau sur cette page.</li>
           <li><b>Vous recevez un email envoyé par Abby</b>, la plateforme de facturation d'HydroPropreté, avec un formulaire sécurisé pour votre inscription. Pensez à vérifier vos spams.</li>
@@ -252,7 +244,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
       <div class="card" id="nextcard">
         <h3>Prochaine étape</h3>
         <p class="hint" id="next-txt">Choisissez votre jour et votre heure dans mon agenda : le rendez-vous est confirmé tout de suite. Je vous envoie ensuite votre devis officiel par email, à valider avant l'intervention. Rien à payer maintenant.</p>
-        <div class="creditinfo" id="credit-note" hidden><b>Avance immédiate : surveillez vos emails.</b> Vous allez recevoir un email envoyé par Abby, au nom d'HydroPropreté, pour votre inscription (pensez aux spams).</div>
+        <div class="creditinfo" id="credit-note"><b>Avance immédiate : surveillez vos emails.</b> Vous allez recevoir un email envoyé par Abby, au nom d'HydroPropreté, pour votre inscription (pensez aux spams).</div>
         <div class="ok" id="booked" hidden role="status"></div>
         <div id="cal" class="cal" hidden></div>
         <p class="hint" id="cal-fallback" hidden></p>
@@ -435,7 +427,6 @@ function recap(forThomas){
   if (forThomas && p) L.push("Calcul interne : vitres " + eur(raw()) + (raw() < PRICE_MIN ? " → minimum " + eur(PRICE_MIN) + " appliqué" : ""));
   L.push("Vitres en hauteur : " + (state.high === "oui" ? "oui" : "non"));
   L.push("Logement : " + (state.home || "?") + ", " + address());
-  L.push("Avance immédiate : " + ($("f-credit").checked ? "oui" : "non"));
   if (forThomas) L.push("Contact : " + fullName() + " · " + $("f-phone").value.trim() + " · " + $("f-email").value.trim());
   else L.push("Téléphone : " + $("f-phone").value.trim());
   const m = $("f-msg").value.trim(); if (m) L.push("Précisions : " + m);
@@ -483,7 +474,6 @@ function renderResult(){
   const list = $("q-list"); list.textContent = "";
   lines().concat([state.home || "", state.high === "oui" ? "Vitres en hauteur" : ""]).filter(Boolean)
     .forEach(l => { const s = document.createElement("span"); s.textContent = l; list.append(s); });
-  $("credit-note").hidden = !$("f-credit").checked;
   $("next-txt").textContent = p
     ? "Choisissez votre jour et votre heure dans mon agenda : le rendez-vous est confirmé tout de suite. Je vous envoie ensuite votre devis officiel par email, à valider avant l'intervention. Rien à payer maintenant."
     : "Envoyez-moi une photo sur WhatsApp : je vous réponds avec un prix, puis votre devis officiel par email. Rien à payer maintenant.";
@@ -563,7 +553,6 @@ document.querySelectorAll("[data-home]").forEach(b => b.addEventListener("click"
   setErr("e-home", "");
 }));
 $("f-cp").addEventListener("input", () => { const v = $("f-cp").value.trim(); $("zone-note").hidden = !(v.length === 5 && !v.startsWith("64")); });
-$("f-credit").addEventListener("change", () => { $("credit-box").classList.toggle("on", $("f-credit").checked); $("credit-info").hidden = !$("f-credit").checked; });
 $("wa-help").href = "https://wa.me/" + CONFIG.phoneIntl + "?text=" + encodeURIComponent("Bonjour, voici une photo de mes vitres pour un devis.");
 ["wa", "tel", "wa-help"].forEach(id => $(id).addEventListener("click", () => track("Contact")));
 
@@ -571,7 +560,7 @@ window.addEventListener("message", (ev) => {
   if (ev.origin !== "https://calendly.com" || !ev.data || ev.data.event !== "calendly.event_scheduled") return;
   track("Schedule", { value: price(), currency: "EUR" });
   const b = $("booked"); b.hidden = false;
-  b.textContent = "Rendez-vous confirmé ! Vous recevez un email de confirmation, puis votre devis officiel." + ($("f-credit").checked ? " Surveillez aussi l'email d'Abby pour l'avance immédiate (pensez aux spams)." : "");
+  b.textContent = "Rendez-vous confirmé ! Vous recevez un email de confirmation, puis votre devis officiel. Surveillez aussi l'email d'Abby pour l'avance immédiate (pensez aux spams).";
   b.scrollIntoView({ behavior: "smooth", block: "center" });
 });
 

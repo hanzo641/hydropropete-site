@@ -98,12 +98,6 @@
   #devis-app input[aria-invalid="true"], #devis-app textarea[aria-invalid="true"] { border-color: var(--qd-danger); }
   #devis-app .qd-err { color: var(--qd-danger); font-size: .82rem; min-height: 0; }
 
-  #devis-app .qd-credit { display: flex; gap: 12px; align-items: flex-start; border: 1.5px solid var(--qd-line); border-radius: var(--radius-md); padding: 14px; background: var(--qd-bg); cursor: pointer; }
-  #devis-app .qd-credit input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--qd-turq); flex: none; }
-  #devis-app .qd-credit .qd-ct { display: flex; flex-direction: column; gap: 3px; }
-  #devis-app .qd-credit .qd-ct b { font-size: .98rem; }
-  #devis-app .qd-credit .qd-ct span { font-size: .85rem; color: var(--qd-muted); }
-  #devis-app .qd-credit.qd-on { border-color: var(--qd-turq); background: var(--qd-turq-soft); }
 
   #devis-app .qd-cta { font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer; border: 0; border-radius: var(--radius-full); background: var(--qd-cta-bg); color: var(--qd-on-cta); padding: 15px 20px; width: 100%; }
   #devis-app .qd-cta:disabled { opacity: .6; cursor: default; }
@@ -248,13 +242,8 @@
                 <div class="qd-fld qd-full"><label for="f-addr">Adresse de l'intervention</label><input id="f-addr" name="address" type="text" autocomplete="street-address" placeholder="Rue, code postal, ville"><span class="qd-err" id="e-addr"></span></div>
                 <div class="qd-fld qd-full"><label for="f-msg">Précisions (facultatif)</label><textarea id="f-msg" name="message" placeholder="Matière du canapé, dimensions du tapis, nombre de fenêtres, taches à signaler..."></textarea><span class="qd-hint">Vous pouvez aussi m'envoyer des photos par SMS ou WhatsApp au <span id="ph-hint"></span>.</span></div>
               </div>
-              <label class="qd-credit" id="credit-box" for="f-credit">
-                <input type="checkbox" id="f-credit" name="credit">
-                <span class="qd-ct"><b>Je souhaite l'avance immédiate de crédit d'impôt</b>
-                <span>Vous ne payez que la moitié le jour de l'intervention. Réservé aux particuliers, à leur domicile.</span></span>
-              </label>
-              <div class="qd-creditinfo" id="credit-info" hidden>
-                <b>Comment ça se passe ?</b>
+              <div class="qd-creditinfo" id="credit-info">
+                <b>Avance immédiate incluse : vous ne payez que la moitié</b>
                 <ol>
                   <li>Vous réservez votre créneau sur cette page.</li>
                   <li><b>Vous recevez un email envoyé par Abby</b>, la plateforme de facturation d'HydroPropreté, avec un formulaire sécurisé pour votre inscription : nom, prénom, date et lieu de naissance, adresse, téléphone, email et coordonnées bancaires. Pensez à vérifier vos spams.</li>
@@ -377,6 +366,6 @@
 </div>
 
 <script src="js/main.min.js?v=20261001" defer></script>
-<script src="js/devis.min.js?v=20261128d" defer></script>
+<script src="js/devis.min.js?v=20261128e" defer></script>
 </body>
 </html>

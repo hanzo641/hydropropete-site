@@ -127,14 +127,14 @@ function summaryRows(){
   rows.push(["Prestations", chosen().map(s => s.id==="vitres" ? "Vitres (" + winText() + ")" : (s.kind==="count" ? qty[s.id]+" × " : "") + s.name).join(", ") || "Aucune pour l'instant"]);
   const e = estimate();
   if (chosen().length && e.count) rows.push(["Estimation", eur(e.net) + (e.quote ? " + devis" : "") + " (" + eur(e.net/2) + " après crédit d'impôt)"]);
-  rows.push(["Avance immédiate", $("f-credit").checked ? "Oui" : "Non"]);
+  rows.push(["Avance immédiate", "Incluse"]);
   return rows;
 }
 function fillDl(dl, rows){
   dl.textContent = "";
   rows.forEach(([k,v]) => { const a = document.createElement("dt"), b = document.createElement("dd"); a.textContent = k; b.textContent = v; dl.append(a,b); });
 }
-function renderRecap(){ fillDl($("recap"), summaryRows()); $("credit-box").classList.toggle("qd-on", $("f-credit").checked); $("credit-info").hidden = !$("f-credit").checked; }
+function renderRecap(){ fillDl($("recap"), summaryRows()); }
 function renderBubble(){
   const b = $("bubble"), info = $("bubble-info"), e = estimate(), show = chosen().length > 0 && !$("steps").hidden && !bubbleDismissed;
   b.hidden = !show; document.body.classList.toggle("has-bubble", show);
@@ -215,7 +215,7 @@ function showFallback(){
   fb.append(num);
 }
 function openCalendar(){
-  $("steps").hidden = true; $("calstep").hidden = false; $("booked").hidden = true; $("credit-note").hidden = !$("f-credit").checked; renderBubble();
+  $("steps").hidden = true; $("calstep").hidden = false; $("booked").hidden = true; $("credit-note").hidden = false; renderBubble();
   fillDl($("recap2"), summaryRows().concat([["Nom",fullName()],["Téléphone",$("f-phone").value.trim()],["Email",$("f-email").value.trim()],["Adresse",$("f-addr").value.trim()]]));
   const el = $("cal"); el.textContent = ""; el.style.minHeight = "760px"; $("cal-fallback").hidden = true;
   const timer = setTimeout(() => { if (!el.querySelector("iframe")) showFallback(); }, 8000);
@@ -281,13 +281,12 @@ window.addEventListener("message", (ev) => {
   if (ev.data.event !== "calendly.event_scheduled") return;
   track('generate_lead', { method: 'calendly' });
   const b = $("booked"); b.hidden = false;
-  b.textContent = "Rendez-vous confirmé ! Vous recevez un email de confirmation." + ($("f-credit").checked ? " Vous allez aussi recevoir un email d'Abby pour votre avance immédiate : pensez à vérifier vos spams." : " À très vite.");
+  b.textContent = "Rendez-vous confirmé ! Vous recevez un email de confirmation. Vous allez aussi recevoir un email d'Abby pour votre avance immédiate : pensez à vérifier vos spams.";
   b.scrollIntoView({behavior:"smooth",block:"center"});
 });
 
 $("bubble-cta").onclick = () => { bubbleDismissed = true; renderBubble(); $("h-info").scrollIntoView({behavior:"smooth",block:"start"}); $("f-firstname").focus({preventScroll:true}); };
 $("ph-hint").textContent = CONFIG.phone;
-$("f-credit").addEventListener("change", renderRecap);
 $("edit").onclick = () => { $("calstep").hidden = true; $("steps").hidden = false; bubbleDismissed = false; renderBubble(); $("steps").scrollIntoView({behavior:"smooth",block:"start"}); };
 $("form").addEventListener("submit", (ev) => { ev.preventDefault(); if (validate()) openCalendar(); });
 changed();
