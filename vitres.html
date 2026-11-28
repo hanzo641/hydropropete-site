@@ -142,9 +142,9 @@ input[aria-invalid="true"]{border-color:var(--danger)}
 .who{flex-direction:row;align-items:flex-start}
 .who .lm{width:56px;height:56px;border-radius:50%}
 .who>div{display:flex;flex-direction:column;gap:6px}
-.cal{min-width:0;width:100%;height:1060px;border-radius:14px;overflow:hidden}
+/* hauteur ajustée au contenu de l'agenda (message calendly.page_height), 720 px en attendant */
+.cal{min-width:0;width:100%;height:720px;border-radius:14px;overflow:hidden;scroll-margin-top:8px}
 .cal iframe{width:100%!important;height:100%!important;border:0;display:block}
-@media (min-width:700px){ .cal{height:760px} }
 .ok{background:var(--turq-soft);border:1.5px solid var(--turq);border-radius:14px;padding:14px;font-weight:700}
 .linkbtn{font:inherit;font-weight:600;background:none;border:0;color:var(--ink);cursor:pointer;text-decoration:underline;padding:0}
 details{border-top:1px solid var(--line);padding:12px 0}
@@ -573,13 +573,14 @@ function showFallback(){
   renderBar();
 }
 function openCalendar(){
-  const el = $("cal"); el.hidden = false; el.textContent = ""; $("cal-fallback").hidden = true; renderBar();
+  const el = $("cal"); el.hidden = false; el.textContent = ""; el.style.height = ""; $("cal-fallback").hidden = true; renderBar();
+  $("tbar").hidden = true;   // plus de place pour l'agenda
   const timer = setTimeout(() => { if (!el.querySelector("iframe")) showFallback(); }, 8000);
   loadCalendly(ok => {
     if (!ok){ clearTimeout(timer); showFallback(); return; }
     try {
       window.Calendly.initInlineWidget({
-        url: CONFIG.calendlyUrl + (CONFIG.calendlyUrl.includes("?") ? "&" : "?") + "hide_gdpr_banner=1&primary_color=" + CONFIG.color,
+        url: CONFIG.calendlyUrl + (CONFIG.calendlyUrl.includes("?") ? "&" : "?") + "hide_gdpr_banner=1&hide_event_type_details=1&primary_color=" + CONFIG.color,
         parentElement: el,
         prefill: { name: fullName(), email: $("f-email").value.trim(), customAnswers: { a1: recap(false) } },
         utm: utm()
@@ -660,7 +661,13 @@ $("wa-help").href = "https://wa.me/" + CONFIG.phoneIntl + "?text=" + encodeURICo
 ["wa", "tel", "wa-help"].forEach(id => $(id).addEventListener("click", () => track("Contact")));
 
 window.addEventListener("message", (ev) => {
-  if (ev.origin !== "https://calendly.com" || !ev.data || ev.data.event !== "calendly.event_scheduled") return;
+  if (ev.origin !== "https://calendly.com" || !ev.data) return;
+  if (ev.data.event === "calendly.page_height"){
+    const h = parseInt(ev.data.payload && ev.data.payload.height, 10);
+    if (h > 300) $("cal").style.height = (h + 4) + "px";
+    return;
+  }
+  if (ev.data.event !== "calendly.event_scheduled") return;
   track("Schedule", { value: price(), currency: "EUR" });
   const b = $("booked"); b.hidden = false;
   b.textContent = "Rendez-vous confirmé ! Vous recevez un email de confirmation" + (state.signed ? ". Votre devis signé est bien enregistré." : ", puis votre devis.") + " Surveillez aussi l'email d'Abby pour l'avance immédiate (pensez aux spams).";

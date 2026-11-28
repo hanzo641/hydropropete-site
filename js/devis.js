@@ -252,13 +252,13 @@ function openCalendar(){
   $("calstep").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function loadCal(){
-  const el = $("cal"); el.hidden = false; el.textContent = ""; el.style.minHeight = "760px"; $("cal-fallback").hidden = true;
+  const el = $("cal"); el.hidden = false; el.textContent = ""; el.style.height = "720px"; el.style.minHeight = "0"; $("cal-fallback").hidden = true;
   const timer = setTimeout(() => { if (!el.querySelector("iframe")) showFallback(); }, 8000);
   loadCalendly(ok => {
     if (!ok){ clearTimeout(timer); showFallback(); return; }
     try {
       window.Calendly.initInlineWidget({
-        url: CONFIG.calendlyUrl + (CONFIG.calendlyUrl.includes("?") ? "&" : "?") + "hide_gdpr_banner=1&primary_color=" + CONFIG.color,
+        url: CONFIG.calendlyUrl + (CONFIG.calendlyUrl.includes("?") ? "&" : "?") + "hide_gdpr_banner=1&hide_event_type_details=1&primary_color=" + CONFIG.color,
         parentElement: el,
         prefill: {
           name: fullName(), firstName: $("f-firstname").value.trim(), lastName: $("f-lastname").value.trim(),
@@ -309,8 +309,9 @@ dlg.addEventListener("click", (ev) => { if (ev.target === dlg) closeWin(); });
 window.addEventListener("message", (ev) => {
   if (ev.origin !== "https://calendly.com" || !ev.data || !ev.data.event) return;
   if (ev.data.event === "calendly.page_height") {
-    const h = Number(ev.data.payload && ev.data.payload.height || ev.data.payload);
-    if (h) $("cal").style.height = Math.max(760, Math.ceil(h)) + "px";
+    /* Calendly envoie la hauteur avec l'unité ("898px") */
+    const h = parseInt(ev.data.payload && ev.data.payload.height, 10);
+    if (h > 300){ $("cal").style.minHeight = "0"; $("cal").style.height = (h + 4) + "px"; }
     return;
   }
   if (ev.data.event !== "calendly.event_scheduled") return;
