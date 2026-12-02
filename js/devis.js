@@ -136,7 +136,16 @@ function fillDl(dl, rows){
   dl.textContent = "";
   rows.forEach(([k,v]) => { const a = document.createElement("dt"), b = document.createElement("dd"); a.textContent = k; b.textContent = v; dl.append(a,b); });
 }
-function renderRecap(){ fillDl($("recap"), summaryRows()); }
+function renderRecap(){
+  fillDl($("recap"), summaryRows());
+  /* étape 3 : "Signer mon devis" quand tout est chiffré, sinon réservation directe */
+  const sign = signable();
+  $("h-send").textContent = sign ? "Votre devis" : "Votre créneau";
+  $("send-hint").textContent = sign
+    ? "Un clic sur le bouton affiche votre devis : vous le signez en ligne, puis vous choisissez votre jour et votre heure dans mon agenda. Rien à payer maintenant."
+    : "Un clic sur le bouton ouvre mon agenda : vous choisissez le jour et l'heure, et le rendez-vous est confirmé immédiatement, sans attendre ma réponse.";
+  $("send").textContent = sign ? "Voir et signer mon devis" : "Choisir mon créneau";
+}
 function renderBubble(){
   const b = $("bubble"), info = $("bubble-info"), e = estimate(), show = chosen().length > 0 && !$("steps").hidden && !bubbleDismissed;
   b.hidden = !show; document.body.classList.toggle("has-bubble", show);
