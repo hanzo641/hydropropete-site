@@ -31,7 +31,10 @@ let bubbleDismissed = false;
 let signed = null;
 /* prestations hors services à la personne : pas de crédit d'impôt ni d'avance immédiate */
 const NO_SAP = new Set(["terrasse", "copro", "bureaux", "debarras"]);
-const sapChosen = () => chosen().some(s => !NO_SAP.has(s.id));   // devis signé en ligne (n°, date), null tant que non signé
+/* éligibles seulement si c'est la résidence du client (pas un logement loué, vendu ou d'une succession) */
+const MAYBE_SAP = new Set(["chantier", "remiseetat2", "logement", "extreme"]);
+const sapChosen = () => chosen().some(s => !NO_SAP.has(s.id) && !MAYBE_SAP.has(s.id));
+const maybeSapChosen = () => chosen().some(s => MAYBE_SAP.has(s.id));   // devis signé en ligne (n°, date), null tant que non signé
 /* mêmes types et mêmes prix que la page /vitres : on compte des fenêtres, pas des pans.
    Minimum 80 € (40 € après crédit d'impôt). */
 const WIN = [
@@ -131,7 +134,7 @@ function summaryRows(){
   rows.push(["Prestations", chosen().map(s => s.id==="vitres" ? "Vitres (" + winText() + ")" : (s.kind==="count" ? qty[s.id]+" × " : "") + s.name).join(", ") || "Aucune pour l'instant"]);
   const e = estimate();
   if (chosen().length && e.count) rows.push(["Estimation", eur(e.net) + (e.quote ? " + devis" : "") + " (" + eur(e.net/2) + " après crédit d'impôt)"]);
-  rows.push(["Avance immédiate", (sapChosen() || !chosen().length) ? "Incluse" : "Non applicable à ces prestations"]);
+  rows.push(["Avance immédiate", (sapChosen() || !chosen().length) ? "Incluse" : maybeSapChosen() ? "Selon votre logement, confirmée sur le devis" : "Non applicable à ces prestations"]);
   if (signed) rows.push(["Devis", signed.text]);
   return rows;
 }
@@ -170,7 +173,7 @@ function renderBubble(){
              col("qd-r", "Avec l'avance immédiate", eur(e.net/2) + plus, "vous payez la moitié"));
   } else {
     info.append(col("qd-l", "Total estimé", "Sur devis", "tarif précis après votre demande"),
-             sapChosen() ? col("qd-r", "Avance immédiate", "50 %", "vous payez la moitié") : col("qd-r", "Devis gratuit", "24 h", "réponse sous 24 h"));
+             sapChosen() ? col("qd-r", "Avance immédiate", "50 %", "vous payez la moitié") : maybeSapChosen() ? col("qd-r", "Crédit d'impôt", "Selon le cas", "confirmé sur le devis") : col("qd-r", "Devis gratuit", "24 h", "réponse sous 24 h"));
   }
 }
 function changed(){ bubbleDismissed = false; renderSvcs(); renderEstimate(); renderRecap(); renderBubble(); $("e-svc").textContent = ""; }
