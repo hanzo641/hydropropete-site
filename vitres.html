@@ -369,7 +369,7 @@ const address = () => [$("f-addr").value.trim(), ($("f-cp").value.trim() + " " +
   const v = $("hv");
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); }
   v.addEventListener("error", () => v.remove(), true);
-  if (CONFIG.rating && CONFIG.rating.show){ const el = $("rating"); el.hidden = false; el.innerHTML = '<b aria-hidden="true">★★★★★</b> <span class="sr">5 étoiles</span> Avis Google'; }
+  if (CONFIG.rating && CONFIG.rating.show){ const el = $("rating"); el.hidden = false; el.innerHTML = '<b aria-hidden="true">★ 4,9</b> <span class="sr">Note de 4,9 sur 5,</span> 50+ avis Google'; }
 })();
 
 function renderTypes(){
