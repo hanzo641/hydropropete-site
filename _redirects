@@ -1,17 +1,36 @@
-# Redirections 301 depuis l'ancien site www.hydroproprete.fr vers la refonte.
-# À utiliser lors de la bascule du domaine sur Cloudflare Pages, pour
-# préserver le référencement acquis en 2 ans (ne pas supprimer ce fichier
-# avant la mise en ligne définitive).
+# Redirections permanentes (301) vers les adresses finales, sans .html.
+# Anciennes adresses de l'ancien site www.hydroproprete.fr : à garder, elles transmettent
+# le référencement acquis. Ne jamais rediriger une adresse sans .html vers sa version .html
+# (Cloudflare Pages renvoie déjà .html vers l'adresse propre : boucle infinie).
 
-/nettoyage-de-canape-a-pau        /pages/nettoyage-canape-pau.html      301
-/nettoyage-de-tapis-a-pau         /pages/nettoyage-tapis-pau.html       301
-/nettoyage-de-matelas-a-pau       /pages/nettoyage-canape-pau.html      301
-/nettoyage-de-vitre-a-pau         /pages/nettoyage-vitres-pau.html      301
-/nettoyage-de-voiture-a-domicile-a-pau  /index.html#services  301
-/pages/nettoyage-voiture-pau.html       /index.html#services  301
-/nettoyage-de-terrasse-a-pau      /pages/nettoyage-terrasse-pau.html    301
-/nettoyage-fin-de-chantier-a-pau  /pages/fin-de-chantier-pau.html       301
-/remise-en-etat-logement          /pages/remise-en-etat-pau.html        301
-/nettoyage-copropriete            /pages/nettoyage-copropriete-pau.html 301
-/devis                            /contact.html                         301
-/politique-de-confidentialite     /politique-confidentialite.html       301
+/nettoyage-de-canape-a-pau              /pages/nettoyage-canape-pau         301
+/nettoyage-de-tapis-a-pau               /pages/nettoyage-tapis-pau          301
+/nettoyage-de-matelas-a-pau             /pages/nettoyage-canape-pau         301
+/nettoyage-de-vitre-a-pau               /pages/nettoyage-vitres-pau         301
+/nettoyage-de-voiture-a-domicile-a-pau  /#services                          301
+/pages/nettoyage-voiture-pau.html       /#services                          301
+/pages/nettoyage-voiture-pau            /#services                          301
+/nettoyage-de-terrasse-a-pau            /pages/nettoyage-terrasse-pau       301
+/nettoyage-fin-de-chantier-a-pau        /pages/fin-de-chantier-pau          301
+/remise-en-etat-logement                /pages/remise-en-etat-pau           301
+/nettoyage-copropriete                  /pages/nettoyage-copropriete-pau    301
+/devis                                  /contact                            301
+/politique-de-confidentialite           /politique-confidentialite          301
+
+# Adresses en .html (anciens liens, anciens favoris) : 301 vers l'adresse propre
+/index.html                             /                                   301
+/contact.html                           /contact                            301
+/devis-instantane.html                  /devis-instantane                   301
+/mentions-legales.html                  /mentions-legales                   301
+/politique-confidentialite.html         /politique-confidentialite          301
+/vitres.html                            /vitres                             301
+/pages/debarras-pau.html                /pages/debarras-pau                 301
+/pages/fin-de-chantier-pau.html         /pages/fin-de-chantier-pau          301
+/pages/nettoyage-bureaux-pau.html       /pages/nettoyage-bureaux-pau        301
+/pages/nettoyage-canape-pau.html        /pages/nettoyage-canape-pau         301
+/pages/nettoyage-copropriete-pau.html   /pages/nettoyage-copropriete-pau    301
+/pages/nettoyage-extreme-pau.html       /pages/nettoyage-extreme-pau        301
+/pages/nettoyage-tapis-pau.html         /pages/nettoyage-tapis-pau          301
+/pages/nettoyage-terrasse-pau.html      /pages/nettoyage-terrasse-pau       301
+/pages/nettoyage-vitres-pau.html        /pages/nettoyage-vitres-pau         301
+/pages/remise-en-etat-pau.html          /pages/remise-en-etat-pau           301
