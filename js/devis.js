@@ -28,7 +28,10 @@ const SERVICES = [
 const $ = (id) => document.getElementById(id);
 const qty = {};
 let bubbleDismissed = false;
-let signed = null;   // devis signé en ligne (n°, date), null tant que non signé
+let signed = null;
+/* prestations hors services à la personne : pas de crédit d'impôt ni d'avance immédiate */
+const NO_SAP = new Set(["terrasse", "copro", "bureaux", "debarras"]);
+const sapChosen = () => chosen().some(s => !NO_SAP.has(s.id));   // devis signé en ligne (n°, date), null tant que non signé
 /* mêmes types et mêmes prix que la page /vitres : on compte des fenêtres, pas des pans.
    Minimum 80 € (40 € après crédit d'impôt). */
 const WIN = [
@@ -128,7 +131,7 @@ function summaryRows(){
   rows.push(["Prestations", chosen().map(s => s.id==="vitres" ? "Vitres (" + winText() + ")" : (s.kind==="count" ? qty[s.id]+" × " : "") + s.name).join(", ") || "Aucune pour l'instant"]);
   const e = estimate();
   if (chosen().length && e.count) rows.push(["Estimation", eur(e.net) + (e.quote ? " + devis" : "") + " (" + eur(e.net/2) + " après crédit d'impôt)"]);
-  rows.push(["Avance immédiate", "Incluse"]);
+  rows.push(["Avance immédiate", (sapChosen() || !chosen().length) ? "Incluse" : "Non applicable à ces prestations"]);
   if (signed) rows.push(["Devis", signed.text]);
   return rows;
 }
@@ -145,6 +148,8 @@ function renderRecap(){
     ? "Un clic sur le bouton affiche votre devis : vous le signez en ligne, puis vous choisissez votre jour et votre heure dans mon agenda. Rien à payer maintenant."
     : "Un clic sur le bouton ouvre mon agenda : vous choisissez le jour et l'heure, et le rendez-vous est confirmé immédiatement, sans attendre ma réponse.";
   $("send").textContent = sign ? "Voir et signer mon devis" : "Choisir mon créneau";
+  /* bloc "avance immédiate incluse" seulement si une prestation y donne droit */
+  $("credit-info").hidden = chosen().length > 0 && !sapChosen();
 }
 function renderBubble(){
   const b = $("bubble"), info = $("bubble-info"), e = estimate(), show = chosen().length > 0 && !$("steps").hidden && !bubbleDismissed;
@@ -165,7 +170,7 @@ function renderBubble(){
              col("qd-r", "Avec l'avance immédiate", eur(e.net/2) + plus, "vous payez la moitié"));
   } else {
     info.append(col("qd-l", "Total estimé", "Sur devis", "tarif précis après votre demande"),
-             col("qd-r", "Avance immédiate", "50 %", "vous payez la moitié"));
+             sapChosen() ? col("qd-r", "Avance immédiate", "50 %", "vous payez la moitié") : col("qd-r", "Devis gratuit", "24 h", "réponse sous 24 h"));
   }
 }
 function changed(){ bubbleDismissed = false; renderSvcs(); renderEstimate(); renderRecap(); renderBubble(); $("e-svc").textContent = ""; }
@@ -243,7 +248,7 @@ function quoteData(){
   };
 }
 function openCalendar(){
-  $("steps").hidden = true; $("calstep").hidden = false; $("booked").hidden = true; $("credit-note").hidden = false; renderBubble();
+  $("steps").hidden = true; $("calstep").hidden = false; $("booked").hidden = true; $("credit-note").hidden = !sapChosen(); renderBubble();
   fillDl($("recap2"), summaryRows().concat(contactRows()));
   const toSign = signable() && !signed;
   $("devis-wrap").hidden = !toSign; $("h-cal").textContent = toSign ? "Signez votre devis, puis choisissez votre créneau" : "Choisissez votre jour et votre heure";
@@ -326,7 +331,7 @@ window.addEventListener("message", (ev) => {
   if (ev.data.event !== "calendly.event_scheduled") return;
   track('generate_lead', { method: 'calendly' });
   const b = $("booked"); b.hidden = false;
-  b.textContent = "Rendez-vous confirmé ! Vous recevez un email de confirmation." + (signed ? " Votre devis signé est bien enregistré." : "") + " Vous allez aussi recevoir un email d'Abby pour votre avance immédiate : pensez à vérifier vos spams.";
+  b.textContent = "Rendez-vous confirmé ! Vous recevez un email de confirmation." + (signed ? " Votre devis signé est bien enregistré." : "") + (sapChosen() ? " Vous allez aussi recevoir un email d'Abby pour votre avance immédiate : pensez à vérifier vos spams." : "");
   b.scrollIntoView({behavior:"smooth",block:"center"});
 });
 
