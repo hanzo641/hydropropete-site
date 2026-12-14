@@ -5,13 +5,13 @@ const CONFIG = {
   phone: "06 02 16 92 36", email: "hydroproprete@gmail.com"
 };
 const SERVICES = [
-  {id:"canape2", name:"Canapé 2 ou 3 places", price:80, kind:"count"},
-  {id:"canape4", name:"Canapé 4-5 places ou d'angle", price:110, kind:"count"},
+  {id:"canape2", name:"Canapé 2 ou 3 places", price:100, kind:"count"},
+  {id:"canape4", name:"Canapé 4-5 places ou d'angle", price:140, kind:"count"},
   {id:"fauteuil", name:"Fauteuil", price:50, kind:"count"},
   {id:"matelas1", name:"Matelas 1 place", price:60, kind:"count"},
   {id:"matelas2", name:"Matelas 2 places", price:90, kind:"count"},
   {id:"tapis", name:"Tapis", label:"50 à 120 € selon la taille", kind:"count"},
-  {id:"vitres", name:"Vitres", label:"Dès 80 €, soit 40 € après crédit d'impôt", kind:"windows"},
+  {id:"vitres", name:"Vitres", label:"Dès 100 €, soit 50 € après crédit d'impôt", kind:"windows"},
   {id:"menage", name:"Ménage et entretien", label:"35 € de l'heure", kind:"toggle"},
   {id:"logement", name:"Départ locataire, remise en état", label:"Sur devis", kind:"toggle"},
   {id:"autre", name:"Autre demande", label:"Sur devis", kind:"toggle"},
@@ -36,7 +36,7 @@ const MAYBE_SAP = new Set(["chantier", "remiseetat2", "logement", "extreme"]);
 const sapChosen = () => chosen().some(s => !NO_SAP.has(s.id) && !MAYBE_SAP.has(s.id));
 const maybeSapChosen = () => chosen().some(s => MAYBE_SAP.has(s.id));   // devis signé en ligne (n°, date), null tant que non signé
 /* mêmes types et mêmes prix que la page /vitres : on compte des fenêtres, pas des pans.
-   Minimum 80 € (40 € après crédit d'impôt). */
+   Minimum 100 € (50 € après crédit d'impôt). */
 const WIN = [
   {id:"f2", name:"Fenêtre 2 battants", sub:"Deux vantaux qui s'ouvrent vers l'intérieur", price:10, label:["fenêtre 2 battants","fenêtres 2 battants"]},
   {id:"f1", name:"Fenêtre 1 battant", sub:"Un seul vantail", price:7, label:["fenêtre 1 battant","fenêtres 1 battant"]},
@@ -47,7 +47,7 @@ const WIN = [
   {id:"petite", name:"Petite vitre", sub:"Imposte, porte vitrée, paroi de douche", price:5, label:["petite vitre","petites vitres"]}
 ];
 const win = Object.fromEntries(WIN.map(w => [w.id, 0]));
-const WIN_MIN = 80;
+const WIN_MIN = 100;
 const winRaw = (o) => WIN.reduce((a,w) => a + w.price*o[w.id], 0);
 const winPrice = (o) => { const t = winRaw(o); return t > 0 ? Math.max(WIN_MIN, t) : 0; };
 const winTotal = () => winPrice(win);
