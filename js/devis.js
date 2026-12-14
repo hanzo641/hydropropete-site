@@ -38,13 +38,13 @@ const maybeSapChosen = () => chosen().some(s => MAYBE_SAP.has(s.id));   // devis
 /* mêmes types et mêmes prix que la page /vitres : on compte des fenêtres, pas des pans.
    Minimum 100 € (50 € après crédit d'impôt). */
 const WIN = [
-  {id:"f2", name:"Fenêtre 2 battants", sub:"Deux vantaux qui s'ouvrent vers l'intérieur", price:10, label:["fenêtre 2 battants","fenêtres 2 battants"]},
-  {id:"f1", name:"Fenêtre 1 battant", sub:"Un seul vantail", price:7, label:["fenêtre 1 battant","fenêtres 1 battant"]},
-  {id:"coul", name:"Fenêtre coulissante", sub:"Les vitres glissent l'une derrière l'autre", price:10, label:["fenêtre coulissante","fenêtres coulissantes"]},
-  {id:"pf", name:"Porte-fenêtre", sub:"Descend jusqu'au sol, s'ouvre comme une porte", price:14, label:["porte-fenêtre","portes-fenêtres"]},
-  {id:"baie", name:"Baie vitrée", sub:"Grande vitre jusqu'au sol, souvent coulissante", price:16, label:["baie vitrée","baies vitrées"]},
-  {id:"velux", name:"Fenêtre de toit", sub:"Accessible à l'escabeau", price:10, label:["fenêtre de toit","fenêtres de toit"]},
-  {id:"petite", name:"Petite vitre", sub:"Imposte, porte vitrée, paroi de douche", price:5, label:["petite vitre","petites vitres"]}
+  {id:"f2", icon:'<rect x="7" y="5" width="26" height="24" rx="1.5"/><line x1="20" y1="5" x2="20" y2="29"/><line x1="16" y1="16" x2="16" y2="19"/><line x1="24" y1="16" x2="24" y2="19"/><line x1="4" y1="34" x2="36" y2="34"/>', name:"Fenêtre 2 battants", sub:"Deux vantaux qui s'ouvrent vers l'intérieur", price:10, label:["fenêtre 2 battants","fenêtres 2 battants"]},
+  {id:"f1", icon:'<rect x="11" y="5" width="18" height="24" rx="1.5"/><line x1="25" y1="16" x2="25" y2="19"/><line x1="4" y1="34" x2="36" y2="34"/>', name:"Fenêtre 1 battant", sub:"Un seul vantail", price:7, label:["fenêtre 1 battant","fenêtres 1 battant"]},
+  {id:"coul", icon:'<rect x="5" y="7" width="30" height="22" rx="1.5"/><line x1="20" y1="7" x2="20" y2="29"/><path d="M15 18H9m0 0l3-3m-3 3l3 3"/><line x1="4" y1="34" x2="36" y2="34"/>', name:"Fenêtre coulissante", sub:"Les vitres glissent l'une derrière l'autre", price:10, label:["fenêtre coulissante","fenêtres coulissantes"]},
+  {id:"pf", icon:'<rect x="10" y="3" width="20" height="31" rx="1.5"/><line x1="20" y1="3" x2="20" y2="34"/><line x1="17" y1="18" x2="17" y2="21"/><line x1="23" y1="18" x2="23" y2="21"/><line x1="4" y1="34" x2="36" y2="34"/>', name:"Porte-fenêtre", sub:"Descend jusqu'au sol, s'ouvre comme une porte", price:14, label:["porte-fenêtre","portes-fenêtres"]},
+  {id:"baie", icon:'<rect x="3" y="5" width="34" height="29" rx="1.5"/><line x1="20" y1="5" x2="20" y2="34"/><path d="M25 19h6m0 0l-3-3m3 3l-3 3"/><line x1="1" y1="34" x2="39" y2="34"/>', name:"Baie vitrée", sub:"Grande vitre jusqu'au sol, souvent coulissante", price:16, label:["baie vitrée","baies vitrées"]},
+  {id:"velux", icon:'<path d="M4 31L36 9"/><path d="M13 22.5l12-8.3 3.5 5-12 8.3z"/><line x1="4" y1="34" x2="36" y2="34"/>', name:"Fenêtre de toit", sub:"Accessible à l'escabeau", price:10, label:["fenêtre de toit","fenêtres de toit"]},
+  {id:"petite", icon:'<rect x="12" y="6" width="16" height="22" rx="1.5"/><path d="M15 10l4-3"/><path d="M15 15l8-6"/><line x1="4" y1="34" x2="36" y2="34"/>', name:"Petite vitre", sub:"Imposte, porte vitrée, paroi de douche", price:5, label:["petite vitre","petites vitres"]}
 ];
 const win = Object.fromEntries(WIN.map(w => [w.id, 0]));
 const WIN_MIN = 100;
@@ -293,7 +293,10 @@ function renderWin(){
   const box = $("win-rows"); box.textContent = "";
   WIN.forEach(w => {
     const q = tmp[w.id], row = document.createElement("div"); row.className = "qd-wrow" + (q ? " qd-on" : "");
-    const t = document.createElement("div"); const n = document.createElement("div"); n.style.fontWeight = "700"; n.textContent = w.name;
+    /* mini dessin du type de fenêtre (mêmes dessins que la page /vitres) */
+    const ico = document.createElement("span"); ico.className = "qd-wico";
+    ico.innerHTML = '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + w.icon + "</svg>";
+    const t = document.createElement("div"); t.className = "qd-wtxt"; const n = document.createElement("div"); n.style.fontWeight = "700"; n.textContent = w.name;
     const sub = document.createElement("div"); sub.className = "qd-wsub"; sub.textContent = w.sub; t.append(n,sub);
     const wq = document.createElement("div"); wq.className = "qd-qty";
     const mi = document.createElement("button"); mi.type = "button"; mi.textContent = "−"; mi.disabled = !q; mi.setAttribute("aria-label","Retirer : "+w.name);
@@ -301,11 +304,12 @@ function renderWin(){
     const pl = document.createElement("button"); pl.type = "button"; pl.textContent = "+"; pl.disabled = q >= 40; pl.setAttribute("aria-label","Ajouter : "+w.name);
     mi.onclick = () => { tmp[w.id] = Math.max(0,q-1); renderWin(); };
     pl.onclick = () => { tmp[w.id] = Math.min(40,q+1); renderWin(); };
-    wq.append(mi,o,pl); row.append(t,wq); box.append(row);
+    wq.append(mi,o,pl); row.append(ico,t,wq); box.append(row);
   });
-  const raw = winRaw(tmp);
-  $("win-total").textContent = eur(winPrice(tmp));
-  $("win-note").textContent = raw > 0 ? "Intérieur et extérieur, déplacement inclus à Pau." : "Dès " + eur(WIN_MIN) + ", soit " + eur(WIN_MIN/2) + " après crédit d'impôt. Intérieur et extérieur, déplacement inclus à Pau.";
+  /* pas de prix dans la fenêtre de choix : le prix apparaît après "Valider" */
+  const nb = WIN.reduce((a,w) => a + tmp[w.id], 0);
+  $("win-total").textContent = nb ? nb + (nb > 1 ? " vitres" : " vitre") : "Aucune";
+  $("win-note").textContent = "Intérieur et extérieur, déplacement inclus à Pau. Votre prix s'affiche dès que vous validez.";
   $("win-ok").disabled = !WIN.some(w => tmp[w.id] > 0);
 }
 function openWin(){

@@ -145,6 +145,9 @@
   #devis-app .qd-wrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1.5px solid var(--qd-line); border-radius: var(--radius-md); padding: 12px 12px 12px 14px; background: var(--qd-bg); }
   #devis-app .qd-wrow.qd-on { border-color: var(--qd-turq); background: var(--qd-turq-soft); }
   #devis-app .qd-wsub { font-size: .82rem; color: var(--qd-muted); }
+  #devis-app .qd-wico { flex: none; width: 48px; height: 48px; border-radius: 12px; background: var(--qd-surface); color: var(--qd-ink); display: grid; place-items: center; }
+  #devis-app .qd-wico svg { width: 34px; height: 34px; }
+  #devis-app .qd-wtxt { flex: 1; min-width: 0; }
   #devis-app .qd-wtot { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; border-top: 1.5px solid var(--qd-line); padding-top: 12px; }
   #devis-app .qd-wtot b { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
   #devis-app .qd-linkbtn { font: inherit; font-weight: 700; background: none; border: 0; color: var(--qd-turq); cursor: pointer; text-decoration: underline; padding: 6px; }
@@ -285,9 +288,9 @@
         <dialog class="qd-dlg" id="win-dlg" aria-labelledby="win-h">
           <div class="qd-dlg-in">
             <h2 id="win-h">Vos vitres</h2>
-            <p class="qd-hint">Comptez vos fenêtres par type. En cas de doute, prenez le plus proche : j'ajuste avec vous avant de commencer. Intérieur et extérieur compris, déplacement inclus à Pau, dès 100 € (50 € après crédit d'impôt).</p>
+            <p class="qd-hint">Comptez vos fenêtres par type. En cas de doute, prenez le plus proche : j'ajuste avec vous avant de commencer. Intérieur et extérieur compris, déplacement inclus à Pau.</p>
             <div id="win-rows" style="display:flex;flex-direction:column;gap:10px"></div>
-            <div class="qd-wtot"><span>Total vitres</span><b id="win-total">0 €</b></div>
+            <div class="qd-wtot"><span>Vitres sélectionnées</span><b id="win-total">Aucune</b></div>
             <p class="qd-hint" id="win-note"></p>
             <button type="button" class="qd-cta" id="win-ok">Valider</button>
             <div class="qd-row" style="justify-content:space-between">
@@ -375,6 +378,6 @@
 
 <script src="js/main.min.js?v=20261001" defer></script>
 <script src="js/devis-signe.min.js?v=20261128d" defer></script>
-<script src="js/devis.min.js?v=20261214" defer></script>
+<script src="js/devis.min.js?v=20261214b" defer></script>
 </body>
 </html>
