@@ -318,10 +318,63 @@ function openWin(){
   if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
 }
 function closeWin(){ if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); }
-$("win-ok").onclick = () => {
+/* écran "Calcul de votre prix…" en plein écran après "Valider" (comme sur la page /vitres) */
+function calcScreen(n){
+  if (!document.getElementById("qd-calc-style")){
+    const st = document.createElement("style"); st.id = "qd-calc-style";
+    st.textContent = ".qd-calc{position:fixed;inset:0;z-index:100000;background:#F5F7FA;color:#0F172A;overflow:hidden;padding:max(24px,env(safe-area-inset-top,0px)) 24px max(24px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;font-family:inherit}"
+      + ".qd-calc .qc-logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;margin-bottom:8px}.qd-calc .qc-logo span{width:38px;height:38px;border-radius:10px;background:#2B4D7F;display:grid;place-items:center}.qd-calc .qc-logo svg{width:20px;height:24px;display:block}"
+      + ".qd-calc h2{margin:0;font-size:clamp(1.6rem,7vw,2.1rem);font-weight:700;letter-spacing:-.02em;color:#0F172A}"
+      + ".qd-calc .qc-pct{margin:0;font-size:clamp(3rem,15vw,4rem);font-weight:700;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}"
+      + ".qd-calc .qc-bar{width:100%;max-width:380px;height:14px;border-radius:999px;background:#DFE5EE;overflow:hidden}"
+      + ".qd-calc .qc-bar span{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#3D6194 0%,#6E9BDB 50%,#3D6194 100%);background-size:200% 100%;animation:qcshine 1.4s linear infinite}"
+      + "@keyframes qcshine{from{background-position:200% 0}to{background-position:0 0}}"
+      + ".qd-calc .qc-msg{margin:0;color:#5B6B83;font-size:.95rem;min-height:1.5em}"
+      + ".qd-calc ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;text-align:left;width:100%;max-width:380px}"
+      + ".qd-calc li{display:flex;align-items:center;gap:12px;font-weight:600;font-size:1rem;color:#5B6B83;opacity:.45;transition:opacity .3s,color .3s}"
+      + ".qd-calc li i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #DFE5EE;display:grid;place-items:center;font-style:normal;font-size:.8rem;color:transparent;transition:background .3s,border-color .3s,color .3s}"
+      + ".qd-calc li.on{opacity:1;color:#0F172A}.qd-calc li.on i{background:#15803D;border-color:#15803D;color:#fff}"
+      + "@media (prefers-reduced-motion:reduce){.qd-calc .qc-bar span{animation:none}}";
+    document.head.append(st);
+  }
+  const steps = [
+    [0,  "Analyse de vos vitres…",            n + (n > 1 ? " vitres prises en compte" : " vitre prise en compte")],
+    [30, "Intérieur et extérieur…",            "Intérieur et extérieur inclus"],
+    [58, "Application du crédit d'impôt…",     "Crédit d'impôt de 50 % appliqué"],
+    [82, "Préparation de votre prix…",         "Votre prix est prêt"]
+  ];
+  const box = document.createElement("div"); box.className = "qd-calc"; box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite");
+  box.innerHTML = '<div class="qc-logo" aria-hidden="true"><span><svg viewBox="0 0 22 26"><path d="M11 1.2C11 1.2 2.5 10.4 2.5 16.3a8.5 8.5 0 0 0 17 0C19.5 10.4 11 1.2 11 1.2z" fill="#fff"/></svg></span>HydroPropreté</div>'
+    + '<h2>Calcul de votre prix…</h2><p class="qc-pct">0 %</p><div class="qc-bar"><span></span></div><p class="qc-msg"></p><ul></ul>';
+  const fill = box.querySelector(".qc-bar span"), pct = box.querySelector(".qc-pct"), msg = box.querySelector(".qc-msg"), ul = box.querySelector("ul");
+  const items = steps.map(([, , done]) => { const li = document.createElement("li"), i = document.createElement("i"); i.textContent = "✓"; li.append(i, document.createTextNode(done)); ul.append(li); return li; });
+  document.body.append(box);
+  const root = document.documentElement, prev = root.style.overflow; root.style.overflow = "hidden";
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const D = reduce ? 700 : 2300, t0 = performance.now();
+  return new Promise(done => {
+    const tick = (t) => {
+      const k = Math.min(1, (t - t0) / D), p = Math.round(100 * (1 - Math.pow(1 - k, 1.6)));
+      fill.style.width = p + "%"; pct.textContent = p + " %";
+      let cur = 0; steps.forEach(([at], i) => { if (p >= at) cur = i; items[i].classList.toggle("on", p >= (steps[i+1] ? steps[i+1][0] : 99)); });
+      msg.textContent = p >= 100 ? "C'est prêt !" : steps[cur][1];
+      if (k < 1) requestAnimationFrame(tick);
+      else setTimeout(() => { box.remove(); root.style.overflow = prev; done(); }, reduce ? 100 : 350);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+let calcBusy = false;
+$("win-ok").onclick = async () => {
+  if (calcBusy) return; calcBusy = true;
+  const n = WIN.reduce((a,w) => a + tmp[w.id], 0);
   Object.assign(win, tmp); qty.vitres = 1; closeWin();
   track('quote_widget_select', { service_name: "Nettoyage de vitres", price: winTotal() });
+  await calcScreen(n);
+  calcBusy = false;
   changed();
+  const card = [...document.querySelectorAll(".qd-svc")].find(c => /Vitres/.test(c.textContent));
+  if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
 };
 $("win-cancel").onclick = closeWin;
 $("win-remove").onclick = () => { WIN.forEach(w => win[w.id] = 0); qty.vitres = 0; closeWin(); changed(); };
