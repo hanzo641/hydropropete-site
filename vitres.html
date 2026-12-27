@@ -2,12 +2,12 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- page d'atterrissage des pubs Meta : hors de Google pour ne pas concurrencer pages/nettoyage-vitres-pau.html -->
 <meta name="robots" content="noindex">
-<title>Nettoyage de vitres à Pau, votre prix en 2 minutes | HydroPropreté</title>
-<meta name="description" content="Nettoyage de vitres à Pau, intérieur et extérieur, sans traces. Dès 50 € après crédit d'impôt. Votre prix en 2 minutes.">
+<title>Nettoyage de vitres à Pau, votre prix en 1 minute | HydroPropreté</title>
+<meta name="description" content="Nettoyage de vitres à Pau, intérieur et extérieur, sans traces. Dès 50 € après crédit d'impôt. Votre prix en 1 minute, réservation en ligne.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
 <style>
-/* Page d'atterrissage vitres : tunnel en 4 étapes (vitres → accès → logement → coordonnées), prix affiché à la fin */
+/* Page d'atterrissage vitres : 2 étapes (vitres et accès → coordonnées), puis prix, avis et agenda sur le même écran */
 :root{
   --bg:#F5F7FA; --surface:#FFFFFF; --ink:#0F172A; --muted:#5B6B83; --line:#DFE5EE;
   --turq:#2B4D7F; --on-turq:#FFFFFF; --turq-soft:#E6EDF8; --sun:#FBBF24; --on-sun:#3A2A00;
@@ -156,17 +156,34 @@ details p{margin-top:8px;color:var(--muted);font-size:.9rem}
 .cookie a{font-weight:700}
 .cookie .cta{padding:13px 18px;font-size:1rem}
 button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+/* ---- étape 1 : vitres en hauteur ; volets facultatifs ---- */
+.high{border-top:1px solid var(--line);padding-top:14px}
+details.how{border:0;padding:0}
+details.how summary{font-size:.88rem;color:var(--turq);font-weight:600;margin-top:2px}
+details.how[open] summary{margin-bottom:10px}
+/* ---- écran du prix : actions, avis, devis facultatif ---- */
+.acts{display:flex;flex-direction:column;gap:10px}
+.reviews{gap:12px}
+.rhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stars{color:#F59E0B;font-size:1.15rem;letter-spacing:.06em;line-height:1}
+.reviews h3{font-size:.98rem}
+.reviews blockquote{margin:0;border-left:3px solid var(--turq-soft);padding:2px 0 2px 12px;display:flex;flex-direction:column;gap:4px}
+.reviews blockquote p{font-size:.92rem}
+.reviews cite{font-style:normal;font-size:.8rem;color:var(--muted);font-weight:600}
+.reviews a{font-weight:700;font-size:.92rem}
+details.dvopt{display:block;border-top:1px solid var(--line);padding:16px 18px}
+details.dvopt summary{font-size:.95rem}
+details.dvopt[open]>.hint{margin:8px 0 12px}
 @media (max-width:520px){ .fields{grid-template-columns:1fr} .ico{width:48px;height:48px} .ico svg{width:32px;height:32px} .tbar .cta{padding:13px 18px} }
 @media (prefers-reduced-motion:reduce){ *{transition:none!important} html{scroll-behavior:auto} }
 </style>
-</head><body>
 
 <header class="hero">
   <video id="hv" autoplay muted loop playsinline preload="metadata" poster="/images/vitres-hero.jpg" aria-hidden="true"><source src="/videos/vitres-loop.mp4" type="video/mp4"></video>
   <div class="in">
     <div class="logo"><span class="lm" aria-hidden="true"><svg width="20" height="24" viewBox="0 0 22 26"><path d="M11 1.2C11 1.2 2.5 10.4 2.5 16.3a8.5 8.5 0 0 0 17 0C19.5 10.4 11 1.2 11 1.2z" fill="#fff"/></svg></span><span>HydroPropreté</span><span class="rating" id="rating" hidden></span></div>
     <h1>Vos vitres, enfin impeccables</h1>
-    <p class="sub">Nettoyage de vitres à Pau et alentours, intérieur et extérieur, sans traces. Votre prix en 2 minutes, et votre créneau dans la foulée.</p>
+    <p class="sub">Nettoyage de vitres à Pau et alentours, intérieur et extérieur, sans traces. Votre prix en 1 minute, et votre créneau dans la foulée.</p>
     <div class="price"><span class="big"><small>Dès</small>50 €</span><span class="pill">après crédit d'impôt*</span></div>
     <div class="tags"><span class="tag">Déplacement inclus à Pau</span><span class="tag">Sans traces</span><span class="tag">Réservation en ligne</span></div>
     <a class="cta" href="#tunnel" id="go">Obtenir mon prix</a>
@@ -177,8 +194,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
 <main class="wrap">
   <form id="form" class="tunnel" novalidate autocomplete="on">
     <div class="thead" id="tunnel" tabindex="-1">
-      <div class="prog" role="progressbar" aria-label="Progression" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" id="prog"><span id="progfill" style="width:25%"></span></div>
-      <p class="plabel" id="plabel">Étape 1 sur 4 · Vos vitres</p>
+      <div class="prog" role="progressbar" aria-label="Progression" aria-valuemin="1" aria-valuemax="2" aria-valuenow="1" id="prog"><span id="progfill" style="width:50%"></span></div>
+      <p class="plabel" id="plabel">Étape 1 sur 2 · Vos vitres</p>
     </div>
 
     <section class="step" data-step="1" aria-labelledby="s1t">
@@ -186,58 +203,40 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
       <p class="hint">Comptez vos vitres par type avec le bouton +. L'intérieur et l'extérieur sont toujours inclus.</p>
       <div class="types" id="types"></div>
       <p class="hint">Un doute entre deux modèles ? Prenez le plus proche : j'ajuste avec vous avant de commencer. Une vitre qui ne rentre dans aucune case ? <a id="wa-help" href="#" target="_blank" rel="noopener"><b>Envoyez-moi une photo sur WhatsApp</b></a>.</p>
+      <div class="fld high" id="high-box"><span class="lab" id="high-l">Une de ces vitres est-elle en hauteur ?</span>
+        <div class="chips" role="group" aria-labelledby="high-l"><button type="button" class="chip" data-high="non" aria-pressed="false">Non, tout est accessible</button><button type="button" class="chip" data-high="oui" aria-pressed="false">Oui, certaines</button></div>
+        <span class="err" id="e-high"></span>
+        <details class="how"><summary>Comment savoir ?</summary>
+          <div class="explain">
+            <svg viewBox="0 0 300 150" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 140h220"/><path d="M40 140V70L130 20l90 50v70"/><rect x="60" y="88" width="34" height="26" rx="2" fill="#DDF3FB"/><rect x="158" y="88" width="34" height="26" rx="2" fill="#DDF3FB"/><rect x="113" y="104" width="34" height="36" rx="2"/>
+              <rect x="114" y="46" width="32" height="28" rx="2" fill="#FBE3D2" stroke="#B45309"/><path d="M226 50l-72 8" stroke="#B45309" stroke-width="2.5"/>
+              <text x="232" y="48" font-size="14" font-family="Poppins,sans-serif" fill="#B45309" stroke="none" font-weight="600">fixe,</text><text x="232" y="66" font-size="14" font-family="Poppins,sans-serif" fill="#B45309" stroke="none" font-weight="600">à l'étage</text>
+            </svg>
+            <p>Une vitre est <b>en hauteur</b> quand son côté extérieur ne s'atteint ni depuis le sol, ni depuis un balcon, ni en ouvrant la fenêtre.</p>
+            <p>Les fenêtres qui s'ouvrent se nettoient de l'intérieur, même au 5<sup>e</sup> étage. Les fenêtres de toit accessibles à l'escabeau sont déjà prévues.</p>
+          </div>
+        </details>
+      </div>
     </section>
 
     <section class="step" data-step="2" aria-labelledby="s2t" hidden>
-      <h2 id="s2t">Une de ces vitres est-elle en hauteur ?</h2>
-      <div class="explain">
-        <svg viewBox="0 0 300 150" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
-          <path d="M20 140h220"/><path d="M40 140V70L130 20l90 50v70"/><rect x="60" y="88" width="34" height="26" rx="2" fill="#DDF3FB"/><rect x="158" y="88" width="34" height="26" rx="2" fill="#DDF3FB"/><rect x="113" y="104" width="34" height="36" rx="2"/>
-          <rect x="114" y="46" width="32" height="28" rx="2" fill="#FBE3D2" stroke="#B45309"/><path d="M226 50l-72 8" stroke="#B45309" stroke-width="2.5"/>
-          <text x="232" y="48" font-size="14" font-family="Poppins,sans-serif" fill="#B45309" stroke="none" font-weight="600">fixe,</text><text x="232" y="66" font-size="14" font-family="Poppins,sans-serif" fill="#B45309" stroke="none" font-weight="600">à l'étage</text>
-        </svg>
-        <p>Une vitre est <b>en hauteur</b> quand son côté extérieur ne s'atteint ni depuis le sol, ni depuis un balcon, ni en ouvrant la fenêtre.</p>
-        <p>Les fenêtres qui s'ouvrent se nettoient de l'intérieur, même au 5<sup>e</sup> étage. Les fenêtres de toit accessibles à l'escabeau sont déjà prévues.</p>
-      </div>
-      <div class="types" role="radiogroup" aria-labelledby="s2t">
-        <button type="button" class="opt" role="radio" aria-checked="false" data-high="non"><span class="dot"></span><span><b>Non, tout est accessible</b><span>Depuis le sol, un balcon ou en ouvrant la fenêtre</span></span></button>
-        <button type="button" class="opt" role="radio" aria-checked="false" data-high="oui"><span class="dot"></span><span><b>Oui, certaines</b><span>Vitre fixe à l'étage, cage d'escalier, vitre bloquée à l'étage…</span></span></button>
-      </div>
-    </section>
-
-    <section class="step" data-step="3" aria-labelledby="s3t" hidden>
-      <h2 id="s3t">Où se trouve le logement ?</h2>
+      <h2 id="s2t">Votre prix s'affiche juste après</h2>
+      <p class="hint">Vous choisissez ensuite votre créneau directement dans mon agenda. Rien à payer maintenant.</p>
       <div class="fld"><span class="lab" id="home-l">Type de logement</span>
         <div class="chips" role="group" aria-labelledby="home-l"><button type="button" class="chip" data-home="Maison" aria-pressed="false">Maison</button><button type="button" class="chip" data-home="Appartement" aria-pressed="false">Appartement</button></div>
         <span class="err" id="e-home"></span></div>
       <div class="fields">
-        <div class="fld full"><label for="f-addr">Adresse</label><input id="f-addr" name="address" type="text" autocomplete="address-line1" placeholder="12 rue des Cordeliers"><span class="err" id="e-addr"></span></div>
-        <div class="fld"><label for="f-cp">Code postal</label><input id="f-cp" name="postal" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="64000"><span class="err" id="e-cp"></span></div>
-        <div class="fld"><label for="f-city">Ville</label><input id="f-city" name="city" type="text" autocomplete="address-level2" placeholder="Pau"><span class="err" id="e-city"></span></div>
-      </div>
-      <p class="note" id="zone-note" hidden>J'interviens à Pau et dans les environs. Pour une autre ville, je vous confirme dans votre devis si je peux me déplacer.</p>
-      <p class="hint">Elle sert à préparer votre devis, votre crédit d'impôt et l'intervention.</p>
-    </section>
-
-    <section class="step" data-step="4" aria-labelledby="s4t" hidden>
-      <h2 id="s4t">Vos coordonnées pour le devis</h2>
-      <p class="hint">Votre prix et votre devis s'affichent aussitôt : vous le signez en ligne, puis vous choisissez votre créneau.</p>
-      <div class="fields">
         <div class="fld"><label for="f-first">Prénom</label><input id="f-first" name="firstname" type="text" autocomplete="given-name"><span class="err" id="e-first"></span></div>
         <div class="fld"><label for="f-last">Nom</label><input id="f-last" name="lastname" type="text" autocomplete="family-name"><span class="err" id="e-last"></span></div>
-        <div class="fld full"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" autocomplete="email" placeholder="vous@exemple.fr"><span class="err" id="e-email"></span></div>
         <div class="fld full"><label for="f-phone">Téléphone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="06 12 34 56 78"><span class="err" id="e-phone"></span></div>
-        <div class="fld full"><label for="f-msg">Précisions (facultatif)</label><textarea id="f-msg" name="message" placeholder="Étage, vitres très sales, accès, jour souhaité..."></textarea></div>
+        <div class="fld full"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" autocomplete="email" placeholder="vous@exemple.fr"><span class="err" id="e-email"></span></div>
+        <div class="fld"><label for="f-cp">Code postal</label><input id="f-cp" name="postal" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="64000"><span class="err" id="e-cp"></span></div>
       </div>
-      <div class="creditinfo" id="credit-info">
-        <b>Avance immédiate incluse : vous ne payez que la moitié</b>
-        <ol>
-          <li>Vous réservez votre créneau sur cette page.</li>
-          <li><b>Vous recevez un email envoyé par Abby</b>, la plateforme de facturation d'HydroPropreté, avec un formulaire sécurisé pour votre inscription. Pensez à vérifier vos spams.</li>
-          <li>Vous validez la demande sur votre espace Urssaf. Après l'intervention, vous ne réglez que la moitié.</li>
-        </ol>
-        <span class="hint">Aucune donnée bancaire n'est demandée sur cette page.</span>
-      </div>
+      <p class="note" id="zone-note" hidden>J'interviens à Pau et dans les environs. Pour une autre ville, je vous confirme par téléphone si je peux me déplacer.</p>
+      <details class="how"><summary>Ajouter une précision (facultatif)</summary>
+        <div class="fld"><label for="f-msg" class="sr">Précisions</label><textarea id="f-msg" name="message" placeholder="Étage, vitres très sales, accès, jour souhaité..."></textarea></div>
+      </details>
       <p class="hp" aria-hidden="true"><label>Ne pas remplir <input id="f-bot" name="botcheck" type="text" tabindex="-1" autocomplete="off"></label></p>
       <p class="foot">Vos coordonnées servent uniquement à établir et suivre votre devis. Elles ne sont jamais transmises à des tiers. <a href="/politique-confidentialite">Politique de confidentialité</a></p>
     </section>
@@ -251,33 +250,51 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
       <ul id="calc-list"></ul>
     </section>
 
-    <section class="step" data-step="5" aria-labelledby="s5t" hidden>
-      <h2 id="s5t">Votre prix</h2>
+    <section class="step" data-step="3" aria-labelledby="s3t" hidden>
+      <h2 id="s3t">Votre prix</h2>
       <div class="quote">
         <div class="qline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/></svg>Nettoyage des vitres, intérieur et extérieur</div>
         <p class="qprice" id="q-net"></p>
         <p class="qnet" id="q-net-l">votre coût réel, après crédit d'impôt de 50 %</p>
         <p class="qttc" id="q-ttc"></p>
         <p class="note" id="q-note" hidden></p>
-        <ul class="incl"><li>Intérieur et extérieur de chaque vitre</li><li>Déplacement inclus à Pau et alentours</li><li>Résultat sans traces, matériel professionnel</li></ul>
+        <ul class="incl"><li>Intérieur et extérieur de chaque vitre</li><li>Déplacement inclus à Pau et alentours</li><li>Résultat sans traces, matériel professionnel</li><li>Rien à payer avant l'intervention</li></ul>
       </div>
+      <div class="acts" id="acts">
+        <button type="button" class="cta" id="go-cal">Choisir mon créneau</button>
+        <button type="button" class="btn2" id="callback">Je préfère être rappelé</button>
+      </div>
+      <p class="ok" id="cb-ok" hidden role="status"></p>
+      <p class="err" id="cb-err" role="alert"></p>
+
+      <div class="card reviews" aria-labelledby="rvt">
+        <div class="rhead"><span class="stars" aria-hidden="true">★★★★★</span><h3 id="rvt">4,9 sur 5 · plus de 50 avis Google</h3></div>
+        <blockquote><p>« Très bonne prestation, Thomas est méticuleux et souriant, je recommande vivement pour la qualité de service. »</p><cite>Frederic D. · avis Google</cite></blockquote>
+        <blockquote><p>« C'est la 3<sup>e</sup> fois que je fais appel à lui et je recommencerai sans hésiter. »</p><cite>Simon D. · avis Google</cite></blockquote>
+        <blockquote><p>« Merci à Thomas ! Sympathique, professionnel et efficace... Je recommande ses services. »</p><cite>Bernard B. · avis Google</cite></blockquote>
+        <a id="g-reviews" href="#" target="_blank" rel="noopener">Voir tous les avis sur Google</a>
+      </div>
+
+      <div class="card" id="nextcard">
+        <h3>Choisissez votre créneau</h3>
+        <p class="hint" id="next-txt"></p>
+        <div class="fld" id="addr-box"><label for="f-addr">Adresse de l'intervention</label><input id="f-addr" name="address" type="text" autocomplete="street-address" placeholder="12 rue des Cordeliers, Pau"><span class="hint" style="font-size:.8rem">Je l'ajoute à votre réservation.</span></div>
+        <div class="ok" id="booked" hidden role="status"></div>
+        <div id="cal" class="cal" hidden></div>
+        <p class="hint" id="cal-fallback" hidden></p>
+        <div class="creditinfo" id="credit-note"><b>Avance immédiate incluse : vous ne payez que la moitié.</b> Après votre réservation, vous recevez un email envoyé par Abby, au nom d'HydroPropreté, pour votre inscription (pensez aux spams). Vous validez ensuite sur votre espace Urssaf. Aucune donnée bancaire n'est demandée sur cette page.</div>
+      </div>
+
+      <details class="card dvopt" id="devis-card" hidden>
+        <summary>Voir et signer mon devis maintenant (facultatif)</summary>
+        <p class="hint">Sinon, je vous l'envoie par email après votre réservation, à valider avant l'intervention.</p>
+        <div id="devis"></div>
+      </details>
+
       <div class="card">
         <h3>Votre demande</h3>
         <div class="pills" id="q-list"></div>
         <p class="hint">Une erreur dans la liste ? <button type="button" class="linkbtn" id="edit">Modifier mes vitres</button></p>
-      </div>
-      <div class="card" id="devis-card" hidden>
-        <h3>Votre devis</h3>
-        <p class="hint">Vérifiez-le, puis signez-le en bas : votre agenda s'ouvre aussitôt pour choisir votre créneau.</p>
-        <div id="devis"></div>
-      </div>
-      <div class="card" id="nextcard">
-        <h3>Prochaine étape</h3>
-        <p class="hint" id="next-txt">Choisissez votre jour et votre heure dans mon agenda : le rendez-vous est confirmé tout de suite. Je vous envoie ensuite votre devis officiel par email, à valider avant l'intervention. Rien à payer maintenant.</p>
-        <div class="creditinfo" id="credit-note"><b>Avance immédiate : surveillez vos emails.</b> Vous allez recevoir un email envoyé par Abby, au nom d'HydroPropreté, pour votre inscription (pensez aux spams).</div>
-        <div class="ok" id="booked" hidden role="status"></div>
-        <div id="cal" class="cal" hidden></div>
-        <p class="hint" id="cal-fallback" hidden></p>
       </div>
       <div class="card who">
         <span class="lm" aria-hidden="true"><svg width="26" height="30" viewBox="0 0 22 26"><path d="M11 1.2C11 1.2 2.5 10.4 2.5 16.3a8.5 8.5 0 0 0 17 0C19.5 10.4 11 1.2 11 1.2z" fill="#fff"/></svg></span>
@@ -298,7 +315,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
     <div>
       <details><summary>Que comprend le prix ?</summary><p>Le nettoyage de vos vitres à l'intérieur et à l'extérieur, déplacement inclus à Pau et dans l'agglomération. Le prix dépend du nombre et du type de vitres, à partir de 100 €, soit 50 € après crédit d'impôt.</p></details>
       <details><summary>Comment compter mes vitres ?</summary><p>Comptez chaque fenêtre selon son type : une fenêtre à 2 battants compte pour une « fenêtre 2 battants ». En cas de doute, choisissez le type le plus proche : j'ajuste avec vous avant de commencer.</p></details>
-      <details><summary>Le prix affiché est-il définitif ?</summary><p>Votre devis reprend les vitres que vous avez indiquées, et vous le signez en ligne. Si elles diffèrent sur place, ou si une vitre est difficile d'accès ou en très mauvais état, je vous propose un nouveau prix avant de commencer, et vous restez libre de refuser.</p></details>
+      <details><summary>Le prix affiché est-il définitif ?</summary><p>Votre devis reprend les vitres que vous avez indiquées : vous le recevez par email après votre réservation, ou vous le signez en ligne tout de suite si vous préférez. Si les vitres diffèrent sur place, ou si une vitre est difficile d'accès ou en très mauvais état, je vous propose un nouveau prix avant de commencer, et vous restez libre de refuser.</p></details>
+      <details><summary>Dois-je payer pour réserver ?</summary><p>Non. Vous réservez gratuitement, et vous ne payez qu'après l'intervention, sur la facture envoyée par Abby. Un empêchement ? Vous pouvez déplacer ou annuler votre rendez-vous depuis l'email de confirmation.</p></details>
       <details><summary>Comment fonctionne l'avance immédiate ?</summary><p>Vous ne payez que 50 % de la facture : l'Urssaf avance le reste, sans attendre l'année suivante. Vous recevez un email d'Abby pour votre inscription, puis vous validez sur votre espace Urssaf. Réservé aux particuliers, pour leur domicile.</p></details>
     </div>
   </section>
@@ -306,7 +324,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
 </main>
 
 <div class="cookie" id="cookie" role="region" aria-label="Gestion des cookies" hidden>
-  <p>Nous utilisons des cookies de mesure d'audience (Google Analytics) et de publicité (Meta Pixel). Vous pouvez accepter ou refuser ces cookies non essentiels. <a href="/politique-confidentialite">En savoir plus</a></p>
+  <p>Nous utilisons un cookie de mesure publicitaire (Meta Pixel) pour savoir quelles publicités vous amènent ici. Vous pouvez l'accepter ou le refuser. <a href="/politique-confidentialite">En savoir plus</a></p>
   <div class="row"><button type="button" class="btn2" id="ck-no">Refuser</button><button type="button" class="cta" id="ck-yes">Accepter</button></div>
 </div>
 
@@ -320,7 +338,9 @@ const CONFIG = {
   phone: "06 02 16 92 36", phoneIntl: "33602169236",
   /* même clé Web3Forms que le formulaire de contact du site : chaque demande arrive par email */
   web3formsKey: "835c4ca0-cec9-4e22-9880-a8d42cb90dba",
-  rating: { show: true }   // 5 étoiles Google affichées en haut (mets show:false pour les cacher)
+  /* lien "Voir tous les avis" : remplace par le lien de ta fiche Google (Fiche d'établissement > Partager) */
+  googleReviewsUrl: "https://www.google.com/search?q=HydroPropret%C3%A9+Pau+avis",
+  rating: { show: true }   // note Google affichée en haut (mets show:false pour la cacher)
 };
 /* Prix : 100 € minimum (50 € après crédit d'impôt), puis un prix par vitre au-delà.
    Référence : 5 fenêtres 2 battants + 2 baies vitrées = 82 € de vitres, donc 100 € (minimum). Le client ne voit que son total. */
@@ -343,33 +363,37 @@ const TYPES = [
   {id:"grand", name:"Véranda ou verrière", desc:"Grande installation vitrée", unit:null, badge:"Chiffrée sur photo",
    icon:'<path d="M4 34V15l16-9 16 9v19"/><line x1="4" y1="15" x2="36" y2="15"/><line x1="15" y1="15" x2="15" y2="34"/><line x1="25" y1="15" x2="25" y2="34"/><line x1="4" y1="24" x2="36" y2="24"/><line x1="2" y1="34" x2="38" y2="34"/>'}
 ];
-const STEP_LABELS = ["Vos vitres", "Accès", "Adresse", "Coordonnées"];
+/* 2 étapes avant le prix ; l'étape 3 est l'écran du prix et de l'agenda */
+const STEP_LABELS = ["Vos vitres", "Vos coordonnées"], LAST = STEP_LABELS.length, RESULT = LAST + 1;
 /* durée estimée sur le devis, en minutes par vitre (arrondie au quart d'heure, 45 min au minimum) */
 const MINUTES = { f2:10, f1:7, coul:10, pf:12, baie:15, velux:10, petite:5 };
 /* ============================================================ */
 
 const $ = (id) => document.getElementById(id);
 const qty = Object.fromEntries(TYPES.map(t => [t.id, 0]));
-const state = { step: 1, high: null, home: null, sent: false, signed: null };
+const state = { step: 1, high: null, home: null, sent: false, signed: null, booked: false, calSeen: false, picked: false, called: false };
 const eur = (n) => (Math.round(n*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2}) + " €";
 const track = (ev, data) => { try { if (window.fbq) window.fbq("track", ev, data); } catch(e){} };
+const value = () => ({ value: price(), currency: "EUR" });
 const raw = () => TYPES.reduce((a,t) => a + (t.unit ? t.unit*qty[t.id] : 0), 0);
 const price = () => { const r = raw(); return r > 0 ? Math.max(PRICE_MIN, r) : 0; };
 const count = () => TYPES.reduce((a,t) => a + qty[t.id], 0);
 const hasGrand = () => qty.grand > 0;
 const lines = () => TYPES.filter(t => qty[t.id]).map(t => qty[t.id] + " × " + t.name);
 const fullName = () => ($("f-first").value.trim() + " " + $("f-last").value.trim()).trim();
-/* devis signable en ligne seulement si le prix est complet : pas de véranda sur photo ni de vitre en hauteur à confirmer */
+/* devis signable en ligne (facultatif) seulement si le prix est complet : pas de véranda sur photo ni de vitre en hauteur à confirmer */
 const signable = () => price() > 0 && !hasGrand() && state.high !== "oui" && !!window.HPDevis;
 const minutes = () => Math.max(45, Math.ceil(TYPES.reduce((a,t) => a + (MINUTES[t.id] || 0)*qty[t.id], 0) / 15) * 15);
-const address = () => [$("f-addr").value.trim(), ($("f-cp").value.trim() + " " + $("f-city").value.trim()).trim()].filter(Boolean).join(", ");
+const cp = () => $("f-cp").value.trim();
+const address = () => { const a = $("f-addr").value.trim(); return a ? a + (a.includes(cp()) ? "" : ", " + cp()) : "code postal " + cp(); };
 
-/* hero : vidéo coupée si l'utilisateur préfère moins d'animations ; avis Google */
+/* hero : vidéo coupée si l'utilisateur préfère moins d'animations ; note Google */
 (function(){
   const v = $("hv");
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); }
   v.addEventListener("error", () => v.remove(), true);
   if (CONFIG.rating && CONFIG.rating.show){ const el = $("rating"); el.hidden = false; el.innerHTML = '<b aria-hidden="true">★ 4,9</b> <span class="sr">Note de 4,9 sur 5,</span> 50+ avis Google'; }
+  $("g-reviews").href = CONFIG.googleReviewsUrl;
 })();
 
 function renderTypes(){
@@ -394,7 +418,7 @@ function renderTypes(){
 
 function renderBar(){
   const s = state.step, n = count(), next = $("next");
-  $("back").hidden = s === 1 || s === 5;
+  $("back").hidden = s === 1 || s === RESULT;
   next.hidden = false; next.disabled = false;
   const nv = n + (n > 1 ? " vitres" : " vitre");
   if (s === 1){
@@ -403,20 +427,14 @@ function renderBar(){
     next.textContent = "Continuer"; next.disabled = !n;
   } else if (s === 2){
     $("sum1").textContent = nv; $("sum2").textContent = "";
-    next.textContent = "Continuer"; next.disabled = !state.high;
-  } else if (s === 3){
-    $("sum1").textContent = ""; $("sum2").textContent = "";
-    next.textContent = "Continuer";
-  } else if (s === 4){
-    $("sum1").textContent = ""; $("sum2").textContent = "";
     next.textContent = "Voir mon prix";
   } else {
     const p = price();
     $("sum1").textContent = p ? eur(p/2) : "Sur devis";
     $("sum2").textContent = p ? "après crédit d'impôt · " + eur(p) : "après votre photo";
-    const toSign = signable() && !state.signed;
-    next.textContent = toSign ? "Signer mon devis" : p ? "Choisir mon créneau" : "Envoyer une photo";
-    next.hidden = !!p && !toSign && !$("cal").hidden;
+    next.textContent = p ? "Choisir mon créneau" : "Envoyer une photo";
+    /* la barre du bas disparaît quand l'agenda est à l'écran ou que le rendez-vous est pris */
+    $("tbar").hidden = state.booked || (!!p && state.calSeen);
   }
 }
 
@@ -424,11 +442,11 @@ function go(step, noScroll){
   state.step = step;
   document.querySelectorAll("[data-step]").forEach(sec => { sec.hidden = Number(sec.dataset.step) !== step; });
   $("calc").hidden = true; $("tbar").hidden = false; document.documentElement.style.overflow = "";
-  const inTunnel = step <= 4;
+  const inTunnel = step <= LAST;
   $("prog").hidden = !inTunnel;
-  $("plabel").textContent = inTunnel ? "Étape " + step + " sur 4 · " + STEP_LABELS[step-1] : "Estimation d'après vos réponses";
-  $("prog").setAttribute("aria-valuenow", String(Math.min(step, 4)));
-  $("progfill").style.width = (Math.min(step, 4) * 25) + "%";
+  $("plabel").textContent = inTunnel ? "Étape " + step + " sur " + LAST + " · " + STEP_LABELS[step-1] : "Dernière étape · Choisissez votre créneau";
+  $("prog").setAttribute("aria-valuenow", String(Math.min(step, LAST)));
+  $("progfill").style.width = (Math.min(step, LAST) * 100 / LAST) + "%";
   renderBar();
   if (!noScroll){ $("tunnel").scrollIntoView({ behavior: "smooth", block: "start" }); $("tunnel").focus({ preventScroll: true }); }
 }
@@ -438,20 +456,15 @@ function setErr(id, msg, input){
   if (input){ if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid"); }
   return !msg;
 }
-function validate3(){
+function validate1(){ return setErr("e-high", state.high ? "" : "Indiquez si une de ces vitres est en hauteur."); }
+function validate2(){
   let ok = true;
   ok = setErr("e-home", state.home ? "" : "Choisissez maison ou appartement.") && ok;
-  ok = setErr("e-addr", $("f-addr").value.trim().length >= 5 ? "" : "Indiquez le numéro et la rue.", $("f-addr")) && ok;
-  ok = setErr("e-cp", /^\d{5}$/.test($("f-cp").value.trim()) ? "" : "Code postal à 5 chiffres.", $("f-cp")) && ok;
-  ok = setErr("e-city", $("f-city").value.trim().length >= 2 ? "" : "Indiquez la ville.", $("f-city")) && ok;
-  return ok;
-}
-function validate4(){
-  let ok = true;
   ok = setErr("e-first", $("f-first").value.trim().length >= 2 ? "" : "Indiquez votre prénom.", $("f-first")) && ok;
   ok = setErr("e-last", $("f-last").value.trim().length >= 2 ? "" : "Indiquez votre nom.", $("f-last")) && ok;
-  ok = setErr("e-email", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($("f-email").value.trim()) ? "" : "Adresse email invalide.", $("f-email")) && ok;
   ok = setErr("e-phone", ($("f-phone").value.match(/\d/g) || []).length >= 10 ? "" : "Numéro de téléphone incomplet.", $("f-phone")) && ok;
+  ok = setErr("e-email", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($("f-email").value.trim()) ? "" : "Adresse email invalide.", $("f-email")) && ok;
+  ok = setErr("e-cp", /^\d{5}$/.test(cp()) ? "" : "Code postal à 5 chiffres.", $("f-cp")) && ok;
   return ok;
 }
 function firstError(){ const el = document.querySelector('[data-step="' + state.step + '"] .err:not(:empty)'); if (el) el.scrollIntoView({behavior:"smooth", block:"center"}); }
@@ -478,16 +491,13 @@ function utm(){
   return o;
 }
 
-/* la demande part par email (Web3Forms) avant l'affichage du prix : Thomas la reçoit même sans réservation */
-async function sendLead(){
+/* envoi d'un email à Thomas (Web3Forms), 2 essais */
+async function mail(subject){
   if ($("f-bot").value) return false;
-  const p = price(), src = Object.values(utm()).join(" / ") || "direct";
   const body = {
-    access_key: CONFIG.web3formsKey,
-    subject: (state.sent ? "Mise à jour " : "") + "Demande vitres : " + fullName() + " · " + (p ? eur(p) : "sur devis"),
-    from_name: "Page vitres HydroPropreté",
+    access_key: CONFIG.web3formsKey, subject, from_name: "Page vitres HydroPropreté",
     name: fullName(), email: $("f-email").value.trim(), phone: $("f-phone").value.trim(),
-    message: recap(true), source: src
+    message: recap(true), source: Object.values(utm()).join(" / ") || "direct"
   };
   for (let attempt = 0; attempt < 2; attempt++){
     try {
@@ -495,10 +505,17 @@ async function sendLead(){
       const r = await fetch("https://api.web3forms.com/submit", { method: "POST", headers: {"Content-Type":"application/json", Accept:"application/json"}, body: JSON.stringify(body), signal: ctrl.signal });
       clearTimeout(t);
       const d = await r.json().catch(() => ({}));
-      if (r.ok && d.success !== false){ state.sent = true; return true; }
+      if (r.ok && d.success !== false) return true;
     } catch(e){}
   }
   return false;
+}
+/* la demande part avant l'affichage du prix : Thomas la reçoit même sans réservation */
+async function sendLead(){
+  const p = price();
+  const ok = await mail((state.sent ? "Mise à jour " : "") + "Demande vitres : " + fullName() + " · " + (p ? eur(p) : "sur devis"));
+  if (ok) state.sent = true;
+  return ok;
 }
 
 function renderResult(){
@@ -508,50 +525,46 @@ function renderResult(){
   $("q-ttc").textContent = p ? eur(p) + " avant crédit d'impôt" : "Envoyez-moi une photo de votre véranda ou verrière, je vous réponds avec un prix.";
   const notes = [];
   if (p && hasGrand()) notes.push("Véranda ou verrière : chiffrée sur photo, ajoutée à votre devis.");
-  if (state.high === "oui") notes.push("Vitres en hauteur : je confirme le prix dans votre devis.");
+  if (state.high === "oui") notes.push("Vitres en hauteur : je confirme le prix avec vous avant l'intervention.");
   $("q-note").hidden = !notes.length; $("q-note").textContent = notes.join(" ");
   const list = $("q-list"); list.textContent = "";
-  lines().concat([state.home || "", state.high === "oui" ? "Vitres en hauteur" : ""]).filter(Boolean)
+  lines().concat([state.home || "", state.high === "oui" ? "Vitres en hauteur" : "", cp()]).filter(Boolean)
     .forEach(l => { const s = document.createElement("span"); s.textContent = l; list.append(s); });
-  renderDevis();
+  $("go-cal").textContent = p ? "Choisir mon créneau" : "Envoyer une photo sur WhatsApp";
+  $("nextcard").hidden = !p;
+  $("devis-card").hidden = !signable(); $("devis-card").open = false; $("devis").textContent = "";
+  nextText();
   const wa = "Bonjour, j'ai fait une demande sur votre page vitres :\n" + recap(false) + "\nNom : " + fullName();
   $("wa").href = "https://wa.me/" + CONFIG.phoneIntl + "?text=" + encodeURIComponent(wa);
   $("tel").href = "tel:+" + CONFIG.phoneIntl;
 }
 
 function nextText(){
-  const p = price();
-  $("next-txt").textContent = !p
-    ? "Envoyez-moi une photo sur WhatsApp : je vous réponds avec un prix, puis votre devis par email. Rien à payer maintenant."
-    : signable() && !state.signed
-    ? "Signez votre devis ci-dessus : votre agenda s'ouvre aussitôt pour choisir votre jour et votre heure. Rien à payer maintenant, vous réglez après l'intervention sur la facture Abby."
-    : state.signed
-    ? "Choisissez votre jour et votre heure : le rendez-vous est confirmé tout de suite. Rien à payer maintenant, vous réglez après l'intervention sur la facture Abby."
-    : "Choisissez votre jour et votre heure dans mon agenda : le rendez-vous est confirmé tout de suite. Je vous envoie ensuite votre devis par email, à valider avant l'intervention. Rien à payer maintenant.";
+  $("next-txt").textContent = state.signed
+    ? "Votre devis est signé. Choisissez votre jour et votre heure : le rendez-vous est confirmé tout de suite."
+    : "Choisissez votre jour et votre heure : le rendez-vous est confirmé tout de suite, sans rien payer. Je vous envoie ensuite votre devis par email, à valider avant l'intervention.";
 }
-function renderDevis(){
-  const card = $("devis-card"), box = $("devis");
-  card.hidden = !signable(); box.textContent = "";
-  if (signable()){
-    const where = (state.home ? state.home + ", " : "") + address();
-    window.HPDevis.mount(box, {
-      lines: [
-        { label: "Nettoyage de vitres, intérieur et extérieur (prix forfaitaire)", detail: lines().join(", "), amount: price() },
-        { label: "Déplacement à Pau et alentours", amount: null }
-      ],
-      duration: minutes(), total: price(),
-      client: { name: fullName(), address: where, email: $("f-email").value.trim(), phone: $("f-phone").value.trim() },
-      notes: ["Prix établi d'après les vitres que vous avez déclarées. Si elles diffèrent sur place, un nouveau prix vous est proposé avant de commencer, et vous restez libre de le refuser."]
-    }, {
-      source: "Page vitres HydroPropreté",
-      onSigned: (info) => {
-        state.signed = info;
-        try { if (window.fbq) window.fbq("trackCustom", "DevisSigne", { value: price(), currency: "EUR" }); } catch(e){}
-        nextText(); openCalendar();
-      }
-    });
-  }
-  nextText();
+/* devis signable en ligne, facultatif : monté à l'ouverture, pour reprendre l'adresse saisie */
+function mountDevis(){
+  if (!signable() || $("devis").childElementCount) return;
+  const where = (state.home ? state.home + ", " : "") + address();
+  window.HPDevis.mount($("devis"), {
+    lines: [
+      { label: "Nettoyage de vitres, intérieur et extérieur (prix forfaitaire)", detail: lines().join(", "), amount: price() },
+      { label: "Déplacement à Pau et alentours", amount: null }
+    ],
+    duration: minutes(), total: price(),
+    client: { name: fullName(), address: where, email: $("f-email").value.trim(), phone: $("f-phone").value.trim() },
+    notes: ["Prix établi d'après les vitres que vous avez déclarées. Si elles diffèrent sur place, un nouveau prix vous est proposé avant de commencer, et vous restez libre de le refuser."]
+  }, {
+    source: "Page vitres HydroPropreté",
+    onSigned: (info) => {
+      state.signed = info;
+      try { if (window.fbq) window.fbq("trackCustom", "DevisSigne", value()); } catch(e){}
+      nextText();
+      if (!state.booked) $("nextcard").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
 }
 
 function loadCalendly(cb){
@@ -569,12 +582,12 @@ function showFallback(){
   const el = $("cal"); el.textContent = ""; el.hidden = true;
   const fb = $("cal-fallback"); fb.hidden = false; fb.textContent = "";
   const a = document.createElement("a"); a.className = "btn2"; a.href = calendlyLink(); a.target = "_blank"; a.rel = "noopener"; a.textContent = "Ouvrir mon agenda pour réserver";
+  a.addEventListener("click", () => { if (!state.picked){ state.picked = true; track("InitiateCheckout", value()); } });
   fb.append(document.createTextNode("Le calendrier ne s'affiche pas ici. "), document.createElement("br"), a);
-  renderBar();
 }
+/* l'agenda se charge dès l'affichage du prix, sous la carte du prix : pas de signature obligatoire */
 function openCalendar(){
-  const el = $("cal"); el.hidden = false; el.textContent = ""; el.style.height = ""; $("cal-fallback").hidden = true; renderBar();
-  $("tbar").hidden = true;   // plus de place pour l'agenda
+  const el = $("cal"); el.hidden = false; el.textContent = ""; el.style.height = ""; $("cal-fallback").hidden = true;
   const timer = setTimeout(() => { if (!el.querySelector("iframe")) showFallback(); }, 8000);
   loadCalendly(ok => {
     if (!ok){ clearTimeout(timer); showFallback(); return; }
@@ -587,17 +600,29 @@ function openCalendar(){
       });
     } catch(e){ clearTimeout(timer); showFallback(); }
   });
-  el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function toCalendar(){
+  if (!price()){ track("Contact"); window.open($("wa").href, "_blank", "noopener"); return; }
+  $("nextcard").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+/* la barre du bas se cache quand les boutons sous le prix ou l'agenda sont à l'écran (pas de bouton en double) */
+if ("IntersectionObserver" in window){
+  const seen = new Set();
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) seen.add(e.target.id); else seen.delete(e.target.id); });
+    state.calSeen = seen.size > 0; if (state.step === RESULT) renderBar();
+  }, { threshold: 0.05 });
+  io.observe($("acts")); io.observe($("nextcard"));
 }
 
 /* petite animation "calcul de votre prix" (≈ 2,5 s, plus courte si l'utilisateur limite les animations) ;
    la demande part par email pendant ce temps */
 function runCalc(){
   const n = count(), steps = [
-    [0,  "Analyse de vos vitres…",            n + (n > 1 ? " vitres prises en compte" : " vitre prise en compte")],
-    [30, "Vérification de l'accès et de l'adresse…", "Accès et adresse vérifiés"],
-    [58, "Application du crédit d'impôt…",   "Crédit d'impôt de 50 % appliqué"],
-    [82, "Préparation de votre devis…",      "Votre devis est prêt"]
+    [0,  "Analyse de vos vitres…",             n + (n > 1 ? " vitres prises en compte" : " vitre prise en compte")],
+    [30, "Vérification de votre secteur…",     "Secteur d'intervention vérifié"],
+    [58, "Application du crédit d'impôt…",     "Crédit d'impôt de 50 % appliqué"],
+    [82, "Recherche de mes disponibilités…",   "Vos créneaux sont prêts"]
   ];
   const list = $("calc-list"); list.textContent = "";
   const items = steps.map(([, , done]) => { const li = document.createElement("li"), i = document.createElement("i"); i.textContent = "✓"; li.append(i, document.createTextNode(done)); list.append(li); return li; });
@@ -622,53 +647,72 @@ let busy = false;
 async function next(){
   if (busy) return;
   const s = state.step;
-  if (s === 1){ if (count()) go(2); return; }
-  if (s === 2){ if (state.high) go(3); return; }
-  if (s === 3){ if (validate3()) go(4); else firstError(); return; }
-  if (s === 4){
-    if (!validate4()) return firstError();
+  if (s === 1){ if (!count()) return; if (validate1()) go(2); else firstError(); return; }
+  if (s === 2){
+    if (!validate2()) return firstError();
     busy = true;
     const btn = $("next"); btn.disabled = true; btn.textContent = "Un instant…";
     const [ok] = await Promise.all([sendLead(), runCalc()]);
     busy = false;
-    if (ok) track("Lead", { value: price(), currency: "EUR" });
-    renderResult(); go(5); return;
+    if (ok) track("Lead", value());
+    renderResult(); go(RESULT);
+    track("ViewContent", Object.assign({ content_name: "Prix vitres" }, value()));
+    if (price()) openCalendar();
+    return;
   }
-  if (s === 5){
-    if (signable() && !state.signed){ const sg = document.querySelector("#devis .dv-sign"); if (sg) sg.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-    if (price()) openCalendar(); else { track("Contact"); window.open($("wa").href, "_blank", "noopener"); }
-  }
+  toCalendar();
 }
 
 $("next").addEventListener("click", next);
+$("go-cal").addEventListener("click", toCalendar);
 $("back").addEventListener("click", () => go(Math.max(1, state.step - 1)));
-$("form").addEventListener("submit", (e) => { e.preventDefault(); next(); });
+$("form").addEventListener("submit", (e) => { e.preventDefault(); if (state.step < RESULT) next(); });
 $("go").addEventListener("click", (e) => { e.preventDefault(); $("tunnel").scrollIntoView({ behavior: "smooth", block: "start" }); });
+$("devis-card").addEventListener("toggle", () => { if ($("devis-card").open) mountDevis(); });
+/* "Je préfère être rappelé" : email RAPPEL DEMANDÉ à Thomas */
+$("callback").addEventListener("click", async () => {
+  if (state.called) return;
+  const b = $("callback"); b.disabled = true; b.textContent = "Envoi…"; $("cb-err").textContent = "";
+  const ok = await mail("RAPPEL DEMANDÉ : " + fullName() + " · " + $("f-phone").value.trim() + " · " + (price() ? eur(price()) : "sur devis"));
+  if (!ok){ b.disabled = false; b.textContent = "Je préfère être rappelé"; $("cb-err").textContent = "L'envoi n'a pas fonctionné. Appelez-moi au " + CONFIG.phone + "."; return; }
+  state.called = true; track("Contact"); b.textContent = "Rappel demandé ✓";
+  const m = $("cb-ok"); m.hidden = false; m.textContent = "C'est noté : je vous rappelle au " + $("f-phone").value.trim() + " au plus vite, en général dans la journée. Vous pouvez aussi réserver directement ci-dessous.";
+});
 /* après "Modifier mes vitres", la demande déjà envoyée est renvoyée avec "Mise à jour" dans l'objet */
-$("edit").addEventListener("click", () => { state.signed = null; $("devis").textContent = ""; $("cal").hidden = true; $("cal").textContent = ""; $("booked").hidden = true; go(1); });
+$("edit").addEventListener("click", () => {
+  state.signed = null; state.booked = false; state.calSeen = false; state.picked = false;
+  $("devis").textContent = ""; $("cal").hidden = true; $("cal").textContent = ""; $("booked").hidden = true; $("cal-fallback").hidden = true;
+  go(1);
+});
 document.querySelectorAll("[data-high]").forEach(b => b.addEventListener("click", () => {
   state.high = b.dataset.high;
-  document.querySelectorAll("[data-high]").forEach(x => x.setAttribute("aria-checked", x === b ? "true" : "false"));
-  renderBar(); setTimeout(() => { if (state.step === 2) go(3); }, 250);
+  document.querySelectorAll("[data-high]").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  setErr("e-high", "");
 }));
 document.querySelectorAll("[data-home]").forEach(b => b.addEventListener("click", () => {
   state.home = b.dataset.home;
   document.querySelectorAll("[data-home]").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
   setErr("e-home", "");
 }));
-$("f-cp").addEventListener("input", () => { const v = $("f-cp").value.trim(); $("zone-note").hidden = !(v.length === 5 && !v.startsWith("64")); });
+$("f-cp").addEventListener("input", () => { const v = cp(); $("zone-note").hidden = !(v.length === 5 && !v.startsWith("64")); });
 $("wa-help").href = "https://wa.me/" + CONFIG.phoneIntl + "?text=" + encodeURIComponent("Bonjour, voici une photo de mes vitres pour un devis.");
 ["wa", "tel", "wa-help"].forEach(id => $(id).addEventListener("click", () => track("Contact")));
 
 window.addEventListener("message", (ev) => {
   if (ev.origin !== "https://calendly.com" || !ev.data) return;
-  if (ev.data.event === "calendly.page_height"){
+  const e = ev.data.event;
+  if (e === "calendly.page_height"){
     const h = parseInt(ev.data.payload && ev.data.payload.height, 10);
     if (h > 300) $("cal").style.height = (h + 4) + "px";
     return;
   }
-  if (ev.data.event !== "calendly.event_scheduled") return;
-  track("Schedule", { value: price(), currency: "EUR" });
+  /* jour et heure choisis : le client est à un clic de réserver */
+  if (e === "calendly.date_and_time_selected" && !state.picked){ state.picked = true; track("InitiateCheckout", value()); return; }
+  if (e !== "calendly.event_scheduled" || state.booked) return;
+  state.booked = true; renderBar();
+  track("Schedule", value());
+  mail("RÉSERVÉ : " + fullName() + " · " + (price() ? eur(price()) : "sur devis") + " · " + address());
+  $("addr-box").hidden = true;
   const b = $("booked"); b.hidden = false;
   b.textContent = "Rendez-vous confirmé ! Vous recevez un email de confirmation" + (state.signed ? ". Votre devis signé est bien enregistré." : ", puis votre devis.") + " Surveillez aussi l'email d'Abby pour l'avance immédiate (pensez aux spams).";
   b.scrollIntoView({ behavior: "smooth", block: "center" });
