@@ -10,7 +10,7 @@ const SERVICES = [
   {id:"fauteuil", name:"Fauteuil", price:50, kind:"count"},
   {id:"matelas1", name:"Matelas 1 place", price:60, kind:"count"},
   {id:"matelas2", name:"Matelas 2 places", price:90, kind:"count"},
-  {id:"tapis", name:"Tapis", label:"50 à 120 € selon la taille", kind:"count"},
+  {id:"tapis", name:"Tapis", price:50, kind:"count"},
   {id:"vitres", name:"Vitres", label:"Dès 100 €, soit 50 € après crédit d'impôt", kind:"windows"},
   {id:"menage", name:"Ménage et entretien", label:"35 € de l'heure", kind:"toggle"},
   {id:"logement", name:"Départ locataire, remise en état", label:"Sur devis", kind:"toggle"},
