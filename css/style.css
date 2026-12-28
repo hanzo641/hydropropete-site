@@ -1316,7 +1316,7 @@ html.js .reveal.is-visible {
   background: var(--gradient-primary);
 }
 .prose strong { color: var(--color-dark); }
-.prose a { color: var(--color-primary); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.prose a:not(.btn) { color: var(--color-primary); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 
 .content-media {
   border-radius: var(--radius-lg);
